@@ -1,6 +1,7 @@
 import { router } from "expo-router";
+import { Heart } from "lucide-react-native";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
-
+import { useFavoritos } from "../context/FavoritosContext";
 import type { Producto } from "../data/productos";
 
 type ProductoCardProps = {
@@ -8,59 +9,73 @@ type ProductoCardProps = {
 };
 
 export default function ProductoCard({ producto }: ProductoCardProps) {
+  const { cargado, esFavorito, alternarFavorito } = useFavoritos();
+  const seleccionado = esFavorito(producto.id);
+
   return (
-    <Pressable
-      style={styles.card}
-      accessibilityRole="button"
-      accessibilityLabel={`Ver detalles de ${producto.nombre}`}
-      onPress={() =>
-        router.push({
-          pathname: "/producto/[id]",
-          params: { id: producto.id },
-        })
-      }
-    >
-      <View style={[styles.media, { backgroundColor: producto.color }]}>
-        <Image
-          source={producto.imagen}
-          style={styles.imagen}
-          resizeMode="contain"
-          accessibilityLabel={producto.nombre}
+    <View style={styles.card}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Ver detalles de ${producto.nombre}`}
+        onPress={() =>
+          router.push({
+            pathname: "/producto/[id]",
+            params: { id: producto.id },
+          })
+        }
+      >
+        <View style={[styles.media, { backgroundColor: producto.color }]}>
+          <Image
+            source={producto.imagen}
+            style={styles.imagen}
+            resizeMode="contain"
+            accessibilityLabel={producto.nombre}
+          />
+          {producto.etiqueta ? (
+            <View style={styles.etiqueta}>
+              <Text style={styles.etiquetaTexto}>{producto.etiqueta}</Text>
+            </View>
+          ) : null}
+        </View>
+
+        <View style={styles.info}>
+          <Text style={styles.marca} numberOfLines={1}>
+            {producto.marca}
+          </Text>
+          <Text style={styles.nombre} numberOfLines={2}>
+            {producto.nombre}
+          </Text>
+          <Text style={styles.categoria} numberOfLines={1}>
+            {producto.categoria}
+          </Text>
+          <Text style={styles.precio}>
+            ${producto.precio.toLocaleString("es-MX")} MXN
+          </Text>
+        </View>
+      </Pressable>
+
+      <Pressable
+        disabled={!cargado}
+        onPress={() => alternarFavorito(producto.id)}
+        accessibilityRole="button"
+        accessibilityLabel={`${seleccionado ? "Quitar" : "Agregar"} ${producto.nombre} ${seleccionado ? "de" : "a"} favoritos`}
+        accessibilityState={{ selected: seleccionado, disabled: !cargado }}
+        style={({ pressed }) => [styles.botonFavorito, pressed && styles.pulsado]}
+        hitSlop={5}
+      >
+        <Heart
+          size={20}
+          color={seleccionado ? "#5666E9" : "#17181D"}
+          fill={seleccionado ? "#5666E9" : "none"}
+          strokeWidth={1.8}
         />
-
-        {producto.etiqueta ? (
-          <View style={styles.etiqueta}>
-            <Text style={styles.etiquetaTexto}>{producto.etiqueta}</Text>
-          </View>
-        ) : null}
-      </View>
-
-      <View style={styles.info}>
-        <Text style={styles.marca} numberOfLines={1}>
-          {producto.marca}
-        </Text>
-
-        <Text style={styles.nombre} numberOfLines={2}>
-          {producto.nombre}
-        </Text>
-
-        <Text style={styles.categoria} numberOfLines={1}>
-          {producto.categoria}
-        </Text>
-
-        <Text style={styles.precio}>
-          ${producto.precio.toLocaleString("es-MX")} MXN
-        </Text>
-      </View>
-    </Pressable>
+      </Pressable>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    width: "48%",
-    marginBottom: 22,
-  },
+  card: { width: "48%", marginBottom: 22, position: "relative" },
   media: {
     width: "100%",
     aspectRatio: 1,
@@ -68,10 +83,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     position: "relative",
   },
-  imagen: {
-    width: "100%",
-    height: "100%",
-  },
+  imagen: { width: "100%", height: "100%" },
   etiqueta: {
     position: "absolute",
     top: 10,
@@ -87,9 +99,20 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
     color: "#17181D",
   },
-  info: {
-    paddingTop: 9,
+  botonFavorito: {
+    position: "absolute",
+    right: 9,
+    top: 9,
+    width: 36,
+    height: 36,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "rgba(255,255,255,0.93)",
+    borderRadius: 18,
+    zIndex: 2,
   },
+  pulsado: { opacity: 0.7, transform: [{ scale: 0.94 }] },
+  info: { paddingTop: 9 },
   marca: {
     fontSize: 10,
     fontWeight: "800",
@@ -104,11 +127,7 @@ const styles = StyleSheet.create({
     color: "#16171B",
     marginTop: 3,
   },
-  categoria: {
-    fontSize: 11,
-    color: "#85868D",
-    marginTop: 3,
-  },
+  categoria: { fontSize: 11, color: "#85868D", marginTop: 3 },
   precio: {
     fontSize: 17,
     fontWeight: "800",

@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import {
   FlatList,
@@ -58,22 +58,30 @@ const coincidePrecio = (precio: number, rango: RangoPrecio) => {
 };
 
 export default function CatalogoScreen() {
-  const { categoria } = useLocalSearchParams<{ categoria?: string }>();
+  const { categoria, etiqueta } = useLocalSearchParams<{
+    categoria?: string;
+    etiqueta?: string;
+  }>();
+  const soloNuevos = etiqueta === "NUEVO";
   const [busqueda, setBusqueda] = useState("");
   const [categoriaActiva, setCategoriaActiva] = useState("Todos");
   const [rangoPrecio, setRangoPrecio] = useState<RangoPrecio>("todos");
   const [orden, setOrden] = useState<Orden>("catalogo");
   const [panel, setPanel] = useState<Panel>(null);
 
-  // Conserva la selección cuando el usuario llega desde Inicio.
   useEffect(() => {
-    if (
+    if (soloNuevos) {
+      setCategoriaActiva("Todos");
+      setBusqueda("");
+      setRangoPrecio("todos");
+      setOrden("catalogo");
+    } else if (
       typeof categoria === "string" &&
       categorias.some((cat) => cat === categoria)
     ) {
       setCategoriaActiva(categoria);
     }
-  }, [categoria]);
+  }, [categoria, soloNuevos]);
 
   const resultados = useMemo(() => {
     const consulta = normalizar(busqueda);
@@ -86,11 +94,11 @@ export default function CatalogoScreen() {
       const cumpleCategoria =
         categoriaActiva === "Todos" || producto.categoria === categoriaActiva;
       const cumplePrecio = coincidePrecio(producto.precio, rangoPrecio);
+      const cumpleEtiqueta = !soloNuevos || producto.etiqueta === "NUEVO";
 
-      return cumpleTexto && cumpleCategoria && cumplePrecio;
+      return cumpleTexto && cumpleCategoria && cumplePrecio && cumpleEtiqueta;
     });
 
-    // filter() produce un arreglo nuevo: no alteramos el catálogo original.
     switch (orden) {
       case "menor":
         filtrados.sort((a, b) => a.precio - b.precio);
@@ -104,7 +112,7 @@ export default function CatalogoScreen() {
     }
 
     return filtrados;
-  }, [busqueda, categoriaActiva, rangoPrecio, orden]);
+  }, [busqueda, categoriaActiva, rangoPrecio, orden, soloNuevos]);
 
   const limpiarFiltros = () => {
     setBusqueda("");
@@ -112,6 +120,9 @@ export default function CatalogoScreen() {
     setRangoPrecio("todos");
     setOrden("catalogo");
     setPanel(null);
+    if (soloNuevos) {
+      router.setParams({ etiqueta: "", categoria: "Todos" });
+    }
     Keyboard.dismiss();
   };
 
@@ -125,11 +136,36 @@ export default function CatalogoScreen() {
   return (
     <SafeAreaView style={styles.pagina} edges={[]}>
       <View style={styles.cabecera}>
-        <Text style={styles.eyebrow}>HOODSTORE / SHOP</Text>
-        <Text style={styles.titulo}>El catálogo.</Text>
-        <Text style={styles.subtitulo}>
-          Descubre piezas para tu próximo look.
+        <Text style={styles.eyebrow}>
+          {soloNuevos ? "HOODSTORE / NEW ARRIVALS" : "HOODSTORE / SHOP"}
         </Text>
+        <Text style={styles.titulo}>
+          {soloNuevos ? "Novedades." : "El catálogo."}
+        </Text>
+        <Text style={styles.subtitulo}>
+          {soloNuevos
+            ? "Todas las prendas nuevas, en un solo lugar."
+            : "Descubre piezas para tu próximo look."}
+        </Text>
+
+        {soloNuevos && (
+          <View style={styles.avisoNovedades}>
+            <Text style={styles.avisoNovedadesTexto}>ETIQUETA: NUEVO</Text>
+            <Pressable
+              onPress={() =>
+                router.setParams({ etiqueta: "", categoria: "Todos" })
+              }
+              accessibilityRole="button"
+              accessibilityLabel="Mostrar todos los productos"
+              style={({ pressed }) => [
+                styles.mostrarTodos,
+                pressed && { opacity: 0.65 },
+              ]}
+            >
+              <Text style={styles.mostrarTodosTexto}>VER TODO</Text>
+            </Pressable>
+          </View>
+        )}
 
         <View style={styles.buscadorContenedor}>
           <TextInput
@@ -361,6 +397,28 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: "#737681",
     marginTop: 3,
+  },
+  avisoNovedades: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: 10,
+    paddingVertical: 7,
+    paddingHorizontal: 10,
+    backgroundColor: "#EFF0FF",
+    borderRadius: 8,
+  },
+  avisoNovedadesTexto: {
+    color: "#5666E9",
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 0.5,
+  },
+  mostrarTodos: { paddingVertical: 4, paddingHorizontal: 7 },
+  mostrarTodosTexto: {
+    color: "#17181D",
+    fontSize: 10,
+    fontWeight: "800",
   },
   buscadorContenedor: {
     height: 46,
