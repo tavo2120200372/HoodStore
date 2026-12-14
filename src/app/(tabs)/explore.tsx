@@ -14,6 +14,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import ProductoCard from "../../components/ProductoCard";
+import { useTema } from "../../context/ThemeContext";
 import { categorias, productos } from "../../data/productos";
 
 type Orden = "catalogo" | "menor" | "mayor" | "nombre";
@@ -58,6 +59,7 @@ const coincidePrecio = (precio: number, rango: RangoPrecio) => {
 };
 
 export default function CatalogoScreen() {
+  const { colores, oscuro } = useTema();
   const { categoria, etiqueta } = useLocalSearchParams<{
     categoria?: string;
     etiqueta?: string;
@@ -134,23 +136,30 @@ export default function CatalogoScreen() {
   const opcionesVisibles = panel === "precio" ? opcionesPrecio : opcionesOrden;
 
   return (
-    <SafeAreaView style={styles.pagina} edges={[]}>
+    <SafeAreaView
+      style={[styles.pagina, { backgroundColor: colores.fondo }]}
+      edges={[]}
+    >
       <View style={styles.cabecera}>
-        <Text style={styles.eyebrow}>
-          {soloNuevos ? "HOODSTORE / NEW ARRIVALS" : "HOODSTORE / SHOP"}
+        <Text style={[styles.titulo, { color: colores.texto }]}>
+          {soloNuevos ? "Novedades." : "Nuestro catálogo."}
         </Text>
-        <Text style={styles.titulo}>
-          {soloNuevos ? "Novedades." : "El catálogo."}
-        </Text>
-        <Text style={styles.subtitulo}>
+        <Text style={[styles.subtitulo, { color: colores.textoSecundario }]}>
           {soloNuevos
             ? "Todas las prendas nuevas, en un solo lugar."
             : "Descubre piezas para tu próximo look."}
         </Text>
 
         {soloNuevos && (
-          <View style={styles.avisoNovedades}>
-            <Text style={styles.avisoNovedadesTexto}>ETIQUETA: NUEVO</Text>
+          <View
+            style={[
+              styles.avisoNovedades,
+              { backgroundColor: colores.azulSuave },
+            ]}
+          >
+            <Text style={[styles.avisoNovedadesTexto, { color: colores.azul }]}>
+              ETIQUETA: NUEVO
+            </Text>
             <Pressable
               onPress={() =>
                 router.setParams({ etiqueta: "", categoria: "Todos" })
@@ -162,18 +171,31 @@ export default function CatalogoScreen() {
                 pressed && { opacity: 0.65 },
               ]}
             >
-              <Text style={styles.mostrarTodosTexto}>VER TODO</Text>
+              <Text
+                style={[styles.mostrarTodosTexto, { color: colores.texto }]}
+              >
+                VER TODO
+              </Text>
             </Pressable>
           </View>
         )}
 
-        <View style={styles.buscadorContenedor}>
+        <View
+          style={[
+            styles.buscadorContenedor,
+            {
+              backgroundColor: colores.superficieElevada,
+              borderWidth: 1,
+              borderColor: colores.borde,
+            },
+          ]}
+        >
           <TextInput
-            style={styles.buscador}
+            style={[styles.buscador, { color: colores.texto }]}
             value={busqueda}
             onChangeText={setBusqueda}
             placeholder="Buscar productos o marcas"
-            placeholderTextColor="#8B8D98"
+            placeholderTextColor={colores.textoSecundario}
             returnKeyType="search"
             autoCorrect={false}
             accessibilityLabel="Buscar productos o marcas"
@@ -185,7 +207,9 @@ export default function CatalogoScreen() {
               accessibilityRole="button"
               accessibilityLabel="Borrar búsqueda"
             >
-              <Text style={styles.borrarTexto}>Borrar</Text>
+              <Text style={[styles.borrarTexto, { color: colores.azul }]}>
+                Borrar
+              </Text>
             </Pressable>
           )}
         </View>
@@ -203,12 +227,28 @@ export default function CatalogoScreen() {
               <Pressable
                 key={cat}
                 onPress={() => setCategoriaActiva(cat)}
-                style={[styles.chip, activa && styles.chipActivo]}
+                style={[
+                  styles.chip,
+                  {
+                    backgroundColor: colores.superficie,
+                    borderColor: colores.borde,
+                  },
+                  activa && styles.chipActivo,
+                  activa && {
+                    backgroundColor: oscuro ? colores.azulSuave : "#1E2030",
+                    borderColor: oscuro ? colores.azul : "#1E2030",
+                  },
+                ]}
                 accessibilityRole="button"
                 accessibilityState={{ selected: activa }}
               >
                 <Text
-                  style={[styles.chipTexto, activa && styles.chipTextoActivo]}
+                  style={[
+                    styles.chipTexto,
+                    { color: colores.textoSecundario },
+                    activa && styles.chipTextoActivo,
+                    activa && { color: oscuro ? colores.azul : "#FFFFFF" },
+                  ]}
                 >
                   {cat}
                 </Text>
@@ -218,7 +258,7 @@ export default function CatalogoScreen() {
         </ScrollView>
 
         <View style={styles.controles}>
-          <Text style={styles.total}>
+          <Text style={[styles.total, { color: colores.textoSecundario }]}>
             {resultados.length}{" "}
             {resultados.length === 1 ? "PRODUCTO" : "PRODUCTOS"}
           </Text>
@@ -228,7 +268,15 @@ export default function CatalogoScreen() {
               onPress={() => abrirPanel("precio")}
               style={[
                 styles.accion,
+                {
+                  backgroundColor: colores.superficie,
+                  borderColor: colores.borde,
+                },
                 rangoPrecio !== "todos" && styles.accionActiva,
+                rangoPrecio !== "todos" && {
+                  backgroundColor: colores.azulSuave,
+                  borderColor: colores.azul,
+                },
               ]}
               accessibilityRole="button"
               accessibilityLabel="Filtrar por precio"
@@ -236,7 +284,9 @@ export default function CatalogoScreen() {
               <Text
                 style={[
                   styles.accionTexto,
+                  { color: colores.texto },
                   rangoPrecio !== "todos" && styles.accionTextoActivo,
+                  rangoPrecio !== "todos" && { color: colores.azul },
                 ]}
               >
                 PRECIO
@@ -246,7 +296,15 @@ export default function CatalogoScreen() {
               onPress={() => abrirPanel("orden")}
               style={[
                 styles.accion,
+                {
+                  backgroundColor: colores.superficie,
+                  borderColor: colores.borde,
+                },
                 orden !== "catalogo" && styles.accionActiva,
+                orden !== "catalogo" && {
+                  backgroundColor: colores.azulSuave,
+                  borderColor: colores.azul,
+                },
               ]}
               accessibilityRole="button"
               accessibilityLabel="Ordenar productos"
@@ -254,7 +312,9 @@ export default function CatalogoScreen() {
               <Text
                 style={[
                   styles.accionTexto,
+                  { color: colores.texto },
                   orden !== "catalogo" && styles.accionTextoActivo,
+                  orden !== "catalogo" && { color: colores.azul },
                 ]}
               >
                 ORDENAR
@@ -264,7 +324,10 @@ export default function CatalogoScreen() {
         </View>
 
         {(rangoPrecio !== "todos" || orden !== "catalogo") && (
-          <Text style={styles.filtrosActuales} numberOfLines={1}>
+          <Text
+            style={[styles.filtrosActuales, { color: colores.azul }]}
+            numberOfLines={1}
+          >
             {[
               rangoPrecio !== "todos"
                 ? opcionesPrecio.find((op) => op.valor === rangoPrecio)?.titulo
@@ -291,13 +354,17 @@ export default function CatalogoScreen() {
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
           <View style={styles.vacio}>
-            <Text style={styles.vacioTitulo}>Sin resultados</Text>
-            <Text style={styles.vacioTexto}>
+            <Text style={[styles.vacioTitulo, { color: colores.texto }]}>
+              Sin resultados
+            </Text>
+            <Text
+              style={[styles.vacioTexto, { color: colores.textoSecundario }]}
+            >
               Prueba con otra búsqueda o cambia los filtros.
             </Text>
             <Pressable
               onPress={limpiarFiltros}
-              style={styles.limpiar}
+              style={[styles.limpiar, { backgroundColor: colores.azul }]}
               accessibilityRole="button"
             >
               <Text style={styles.limpiarTexto}>LIMPIAR FILTROS</Text>
@@ -319,9 +386,11 @@ export default function CatalogoScreen() {
             accessibilityRole="button"
             accessibilityLabel="Cerrar opciones"
           />
-          <View style={styles.panel}>
-            <Text style={styles.panelEyebrow}>HOODSTORE / FILTROS</Text>
-            <Text style={styles.panelTitulo}>
+          <View style={[styles.panel, { backgroundColor: colores.superficie }]}>
+            <Text style={[styles.panelEyebrow, { color: colores.azul }]}>
+              HOODSTORE / FILTROS
+            </Text>
+            <Text style={[styles.panelTitulo, { color: colores.texto }]}>
               {panel === "precio" ? "Rango de precio" : "Ordenar productos"}
             </Text>
             {opcionesVisibles.map((opcion) => {
@@ -335,7 +404,15 @@ export default function CatalogoScreen() {
                   key={opcion.valor}
                   style={[
                     styles.opcion,
+                    {
+                      backgroundColor: colores.superficieElevada,
+                      borderColor: colores.borde,
+                    },
                     seleccionada && styles.opcionSeleccionada,
+                    seleccionada && {
+                      backgroundColor: colores.azulSuave,
+                      borderColor: colores.azul,
+                    },
                   ]}
                   onPress={() => {
                     if (panel === "precio") {
@@ -351,7 +428,9 @@ export default function CatalogoScreen() {
                   <Text
                     style={[
                       styles.opcionTexto,
+                      { color: colores.texto },
                       seleccionada && styles.opcionTextoSeleccionada,
+                      seleccionada && { color: colores.azul },
                     ]}
                   >
                     {opcion.titulo}
@@ -364,7 +443,11 @@ export default function CatalogoScreen() {
               onPress={() => setPanel(null)}
               accessibilityRole="button"
             >
-              <Text style={styles.cerrarTexto}>CERRAR</Text>
+              <Text
+                style={[styles.cerrarTexto, { color: colores.textoSecundario }]}
+              >
+                CERRAR
+              </Text>
             </Pressable>
           </View>
         </View>

@@ -7,19 +7,36 @@ import {
   Text,
   View,
 } from "react-native";
+import HoodThemeSelector from "../../components/HoodThemeSelector";
 import { useFavoritos } from "../../context/FavoritosContext";
+import { useTema } from "../../context/ThemeContext";
 
 export default function PerfilScreen() {
   const { productosFavoritos, cargado } = useFavoritos();
+  const { colores, oscuro } = useTema();
   const cantidad = productosFavoritos.length;
 
   return (
-    <ScrollView style={styles.pagina} contentContainerStyle={styles.contenido}>
-      <Text style={styles.titulo}>Mi perfil</Text>
-      <View style={styles.panel}>
-        <Text style={styles.panelTitulo}>MIS FAVORITOS</Text>
-        <Text style={styles.numero}>{cargado ? cantidad : "..."}</Text>
-        <Text style={styles.panelDescripcion}>
+    <ScrollView
+      style={[styles.pagina, { backgroundColor: colores.fondo }]}
+      contentContainerStyle={styles.contenido}
+    >
+      <Text style={[styles.titulo, { color: colores.texto }]}>Mi perfil</Text>
+      <View
+        style={[
+          styles.panel,
+          { backgroundColor: colores.superficie, borderColor: colores.borde },
+        ]}
+      >
+        <Text style={[styles.panelTitulo, { color: colores.texto }]}>
+          MIS FAVORITOS
+        </Text>
+        <Text style={[styles.numero, { color: colores.azul }]}>
+          {cargado ? cantidad : "..."}
+        </Text>
+        <Text
+          style={[styles.panelDescripcion, { color: colores.textoSecundario }]}
+        >
           {cantidad === 1
             ? "Prenda guardada en este dispositivo."
             : "Prendas guardadas en este dispositivo."}
@@ -38,7 +55,10 @@ export default function PerfilScreen() {
                 }
                 accessibilityRole="button"
                 accessibilityLabel={`Ver ${producto.nombre}`}
-                style={styles.miniaturaContenedor}
+                style={[
+                  styles.miniaturaContenedor,
+                  { backgroundColor: colores.superficieElevada },
+                ]}
               >
                 <Image
                   source={producto.imagen}
@@ -55,11 +75,15 @@ export default function PerfilScreen() {
           onPress={() => router.navigate("/(tabs)/favoritos")}
           style={({ pressed }) => [
             styles.boton,
+            { backgroundColor: oscuro ? colores.azul : "#17181D" },
             pressed && styles.botonPulsado,
           ]}
         >
           <Text style={styles.botonTexto}>VER MIS FAVORITOS</Text>
         </Pressable>
+      </View>
+      <View style={[styles.apariencia, { borderColor: colores.borde }]}>
+        <HoodThemeSelector />
       </View>
     </ScrollView>
   );
@@ -68,11 +92,11 @@ export default function PerfilScreen() {
 const styles = StyleSheet.create({
   pagina: { flex: 1, backgroundColor: "#FAFAF8" },
   contenido: { paddingHorizontal: 18, paddingTop: 17, paddingBottom: 45 },
-  eyebrow: {
-    color: "#5666E9",
-    fontWeight: "900",
-    letterSpacing: 1.6,
-    fontSize: 10,
+  apariencia: {
+    borderRadius: 16,
+    borderWidth: 1,
+    marginTop: 18,
+    overflow: "hidden",
   },
   titulo: {
     marginTop: 8,
@@ -81,7 +105,6 @@ const styles = StyleSheet.create({
     fontWeight: "900",
     letterSpacing: -1,
   },
-  descripcion: { fontSize: 13, color: "#777982", lineHeight: 20, marginTop: 6 },
   panel: {
     backgroundColor: "#FFFFFF",
     borderRadius: 16,
@@ -121,12 +144,4 @@ const styles = StyleSheet.create({
     letterSpacing: 0.6,
     fontSize: 11,
   },
-  aviso: { marginTop: 24, paddingHorizontal: 6 },
-  avisoTitulo: {
-    color: "#5666E9",
-    fontWeight: "900",
-    fontSize: 11,
-    letterSpacing: 1.1,
-  },
-  avisoTexto: { color: "#72737C", fontSize: 13, lineHeight: 21, marginTop: 8 },
 });

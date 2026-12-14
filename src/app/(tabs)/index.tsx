@@ -16,26 +16,25 @@ import HoodExploreCategories from "../../components/HoodExploreCategories";
 import HoodFooter from "../../components/HoodFooter";
 import HoodSneakerCampaign from "../../components/HoodSneakerCampaign";
 import ProductoCard from "../../components/ProductoCard";
+import { useTema } from "../../context/ThemeContext";
 import { categorias, productos } from "../../data/productos";
 
-// Conservamos el mismo catálogo y las mismas tarjetas del proyecto.
 const destacados = productos.filter((producto) => producto.destacado);
 const seleccion = (destacados.length > 0 ? destacados : productos).slice(0, 8);
 
-// Poster editorial sin botón: el CTA se renderiza con un componente reutilizable.
 const heroBanner = require("../../../assets/images/banners/hoodstore_banner_sin_boton.jpg");
 
 export default function HomeScreen() {
   const { width: anchoPantalla, height: altoVentana } = useWindowDimensions();
+  const { colores } = useTema();
   const [altoLista, setAltoLista] = useState(0);
 
-  // El encabezado de HoodStore se dibuja en (tabs)/_layout.tsx.
-  // Esta pantalla usa solamente el espacio restante para el póster.
   const altoVisible = altoLista || Math.max(1, altoVentana - 80);
   const altoMaximoHero = Math.max(1, altoVisible - 14);
   const proporcionHero = 941 / 1672;
   const anchoHero = Math.min(anchoPantalla, altoMaximoHero * proporcionHero);
   const altoHero = anchoHero / proporcionHero;
+  const tamanoFooterTitulo = Math.min(34, Math.max(26, anchoPantalla * 0.08));
 
   const abrirCatalogo = (categoria?: string) => {
     router.push({
@@ -45,8 +44,12 @@ export default function HomeScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.pagina} edges={[]}>
+    <SafeAreaView
+      style={[styles.pagina, { backgroundColor: colores.fondo }]}
+      edges={[]}
+    >
       <FlatList
+        style={{ backgroundColor: colores.fondo }}
         data={seleccion}
         numColumns={2}
         keyExtractor={(producto) => producto.id}
@@ -61,9 +64,7 @@ export default function HomeScreen() {
         }}
         renderItem={({ item }) => <ProductoCard producto={item} />}
         ListHeaderComponent={
-          <View>
-            {/* 01. El encabezado global ya contiene el logotipo y el menú. */}
-            {/* 02. Imagen completa y botón real encima de la misma. */}
+          <View style={{ backgroundColor: colores.fondo }}>
             <View
               style={[styles.hero, { width: anchoPantalla, height: altoHero }]}
             >
@@ -76,14 +77,13 @@ export default function HomeScreen() {
                 />
                 <View style={styles.heroBotonContenedor}>
                   <HoodBannerButton
-                    label="DESCUBRIR"
+                    label="Ver colección"
                     onPress={() => router.push("/coleccion/portada")}
                   />
                 </View>
               </View>
             </View>
 
-            {/* Colecciones editoriales: carrusel con categorías clicables. */}
             <HoodExploreCategories
               categorias={categorias.filter(
                 (categoria) => categoria !== "Todos",
@@ -93,17 +93,26 @@ export default function HomeScreen() {
               onViewAll={() => abrirCatalogo()}
             />
 
-            {/* 04. Campaña de sneakers: composición y botón hechos con código */}
-            <HoodSneakerCampaign onPress={() => abrirCatalogo("Sneakers")} />
+            <View style={styles.campanaAnchoCompleto}>
+              <HoodSneakerCampaign onPress={() => abrirCatalogo("Sneakers")} />
+            </View>
 
-            {/* 05. Productos destacados: conserva ProductoCard y su navegación */}
             <View
               style={[styles.encabezadoSeccion, styles.encabezadoDestacados]}
             >
               <View style={styles.destacadosTituloFila}>
                 <View style={styles.destacadosTituloGrupo}>
-                  <Text style={styles.tituloSeccion}>La selección.</Text>
-                  <Text style={styles.subtituloSeccion}>
+                  <Text
+                    style={[styles.tituloSeccion, { color: colores.texto }]}
+                  >
+                    La selección.
+                  </Text>
+                  <Text
+                    style={[
+                      styles.subtituloSeccion,
+                      { color: colores.textoSecundario },
+                    ]}
+                  >
                     Favoritos de la temporada.
                   </Text>
                 </View>
@@ -113,7 +122,9 @@ export default function HomeScreen() {
                   accessibilityLabel="Ver catálogo completo"
                   style={styles.verTodoBoton}
                 >
-                  <Text style={styles.verTodoTexto}>VER TODO</Text>
+                  <Text style={[styles.verTodoTexto, { color: colores.azul }]}>
+                    VER TODO
+                  </Text>
                 </Pressable>
               </View>
             </View>
@@ -122,32 +133,73 @@ export default function HomeScreen() {
         ListFooterComponent={
           <View>
             <View style={styles.footer}>
-              <Text style={styles.footerEdicion}>HOODSTORE / SIN REGLAS</Text>
-              <Text style={styles.footerTitular}>
-                EL LOOK ES TUYO.{"\n"}EL RESTO TAMBIÉN.
-              </Text>
-              <Text style={styles.footerDescripcion}>
-                Explora la colección completa y encuentra tu próxima pieza
-                favorita.
-              </Text>
-              <Pressable
-                style={styles.footerBoton}
-                onPress={() => abrirCatalogo()}
-                accessibilityRole="button"
-                accessibilityLabel="Explorar todo el catálogo"
-              >
-                <Text style={styles.footerBotonTexto}>
-                  EXPLORAR {productos.length} PRODUCTOS
+              <View style={styles.footerInterior}>
+                <View style={styles.footerEtiquetaFila}>
+                  <View style={styles.footerAcento} />
+                  <Text style={styles.footerEdicion}>
+                    HOODSTORE / SIN REGLAS
+                  </Text>
+                </View>
+
+                <View style={styles.footerTituloGrupo}>
+                  <Text
+                    style={[
+                      styles.footerTitular,
+                      {
+                        fontSize: tamanoFooterTitulo,
+                        lineHeight: tamanoFooterTitulo * 1.07,
+                      },
+                    ]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.75}
+                  >
+                    EL LOOK ES TUYO.
+                  </Text>
+                  <Text
+                    style={[
+                      styles.footerTitular,
+                      styles.footerTitularAzul,
+                      {
+                        fontSize: tamanoFooterTitulo,
+                        lineHeight: tamanoFooterTitulo * 1.07,
+                      },
+                    ]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.75}
+                  >
+                    EL RESTO TAMBIÉN.
+                  </Text>
+                </View>
+
+                <Text style={styles.footerDescripcion}>
+                  Explora la colección completa y encuentra tu próxima pieza
+                  favorita.
                 </Text>
-              </Pressable>
-              <View style={styles.footerLinea} />
-              <View style={styles.footerBase}>
-                <Text style={styles.footerBaseTexto}>HOODSTORE.</Text>
-                <Text style={styles.footerBaseTexto}>STREETWEAR / MX</Text>
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.footerBoton,
+                    pressed && styles.footerBotonPulsado,
+                  ]}
+                  onPress={() => abrirCatalogo()}
+                  accessibilityRole="button"
+                  accessibilityLabel="Explorar todo el catálogo"
+                >
+                  <Text style={styles.footerBotonTexto}>
+                    EXPLORAR PRODUCTOS
+                  </Text>
+                </Pressable>
+
+                <View style={styles.footerLinea} />
+                <View style={styles.footerBase}>
+                  <Text style={styles.footerBaseTexto}>HOODSTORE.</Text>
+                  <Text style={styles.footerBaseTexto}>STREETWEAR / MX</Text>
+                </View>
               </View>
             </View>
             <View style={styles.footerAnchoCompleto}>
-              <HoodFooter />
+              <HoodFooter sinMargenSuperior />
             </View>
           </View>
         }
@@ -163,13 +215,15 @@ const styles = StyleSheet.create({
   },
   contenido: {
     paddingHorizontal: 18,
-    paddingBottom: 32,
+    paddingBottom: 0,
   },
   filaProductos: {
     justifyContent: "space-between",
   },
+  campanaAnchoCompleto: {
+    marginHorizontal: -18,
+  },
 
-  // El póster se centra sin recortar, aunque haya que reducir su ancho.
   hero: {
     marginHorizontal: -18,
     position: "relative",
@@ -178,8 +232,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  // Ubicación proporcional al banner original (941 × 1672).
-  // El botón es un componente real, no parte de la imagen.
   heroBotonContenedor: {
     position: "absolute",
     left: "24.5%",
@@ -191,13 +243,6 @@ const styles = StyleSheet.create({
   encabezadoSeccion: {
     marginTop: 38,
     marginBottom: 19,
-  },
-  numeroSeccion: {
-    fontSize: 10,
-    fontWeight: "900",
-    letterSpacing: 1.5,
-    color: "#5666E9",
-    marginBottom: 10,
   },
   tituloSeccion: {
     fontSize: 27,
@@ -239,51 +284,82 @@ const styles = StyleSheet.create({
     marginHorizontal: -18,
   },
   footer: {
-    marginTop: 12,
-    backgroundColor: "#1B1C21",
+    marginHorizontal: -18,
+    marginTop: 26,
+    backgroundColor: "#191A20",
+    width: "auto",
+    overflow: "hidden",
+  },
+  footerInterior: {
+    width: "100%",
+    maxWidth: 620,
+    alignSelf: "center",
     paddingHorizontal: 24,
-    paddingTop: 29,
-    paddingBottom: 20,
+    paddingTop: 35,
+    paddingBottom: 25,
+  },
+  footerEtiquetaFila: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  footerAcento: {
+    width: 4,
+    height: 23,
+    borderRadius: 3,
+    backgroundColor: "#5666E9",
   },
   footerEdicion: {
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: "800",
-    letterSpacing: 1.6,
-    color: "#B6BBFF",
+    letterSpacing: 2,
+    color: "#B6BCFF",
+  },
+  footerTituloGrupo: {
+    marginTop: 28,
+    gap: 3,
   },
   footerTitular: {
     color: "#FFFFFF",
-    fontSize: 29,
-    lineHeight: 32,
     fontWeight: "900",
-    letterSpacing: -1.2,
-    marginTop: 22,
+    letterSpacing: -1.1,
+    includeFontPadding: false,
+  },
+  footerTitularAzul: {
+    color: "#7483FF",
   },
   footerDescripcion: {
-    color: "#CACBD2",
-    fontSize: 12,
-    lineHeight: 18,
-    marginTop: 13,
-    maxWidth: "93%",
+    color: "#C8CAD4",
+    fontSize: 14,
+    lineHeight: 22,
+    marginTop: 18,
+    maxWidth: 400,
   },
   footerBoton: {
     backgroundColor: "#5666E9",
-    paddingHorizontal: 17,
-    paddingVertical: 14,
+    borderRadius: 11,
+    paddingHorizontal: 25,
+    paddingVertical: 17,
     alignSelf: "flex-start",
-    marginTop: 24,
+    alignItems: "center",
+    marginTop: 27,
+    minWidth: 226,
+  },
+  footerBotonPulsado: {
+    opacity: 0.88,
+    transform: [{ scale: 0.975 }],
   },
   footerBotonTexto: {
     color: "#FFFFFF",
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: "900",
-    letterSpacing: 0.65,
+    letterSpacing: 1,
   },
   footerLinea: {
     height: 1,
     backgroundColor: "#42444D",
-    marginTop: 30,
-    marginBottom: 14,
+    marginTop: 33,
+    marginBottom: 18,
   },
   footerBase: {
     flexDirection: "row",
@@ -291,7 +367,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   footerBaseTexto: {
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: "700",
     color: "#AAAAB4",
     letterSpacing: 0.7,

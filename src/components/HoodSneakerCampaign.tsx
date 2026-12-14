@@ -9,7 +9,6 @@ import {
 } from "react-native";
 import HoodSneakerButton from "./HoodSneakerButton";
 
-// Conservamos la misma fotografía local de la campaña.
 const sneakerFoto = require("../../assets/images/banners/sneaker_campaign_photo.jpg");
 const FOTO_ANCHO = 1594;
 const FOTO_ALTO = 986;
@@ -22,11 +21,9 @@ export default function HoodSneakerCampaign({ onPress }: Props) {
   const { width: anchoPantalla } = useWindowDimensions();
   const [anchoMedido, setAnchoMedido] = useState(0);
 
-  const ancho =
-    anchoMedido > 0 ? anchoMedido : Math.min(620, anchoPantalla - 36);
+  const ancho = anchoMedido > 0 ? anchoMedido : anchoPantalla;
   const escala = ancho / 350;
   const altoFoto = ancho * (FOTO_ALTO / FOTO_ANCHO);
-  // El pie usa la misma proporción de la referencia, sin crecer por contenido.
   const altoPie = ancho * 0.312;
 
   return (
@@ -39,7 +36,6 @@ export default function HoodSneakerCampaign({ onPress }: Props) {
         }
       }}
     >
-      {/* Franja superior de la campaña. */}
       <View
         style={[
           styles.cabecera,
@@ -66,7 +62,6 @@ export default function HoodSneakerCampaign({ onPress }: Props) {
         </Text>
       </View>
 
-      {/* Las letras y las esquinas son elementos React Native, no parte del JPG. */}
       <View
         style={{
           width: ancho,
@@ -105,7 +100,6 @@ export default function HoodSneakerCampaign({ onPress }: Props) {
           </View>
         </View>
 
-        {/* Marco compacto: esquina superior izquierda e inferior derecha. */}
         <View
           pointerEvents="none"
           style={[
@@ -172,7 +166,6 @@ export default function HoodSneakerCampaign({ onPress }: Props) {
         </View>
       </View>
 
-      {/* Pie de campaña: medidas proporcionales para reproducir la referencia. */}
       <View style={[styles.pie, { height: altoPie }]}>
         <View
           style={[
@@ -213,7 +206,6 @@ export default function HoodSneakerCampaign({ onPress }: Props) {
           </Text>
         </View>
 
-        {/* El botón se centra respecto a TODO el pie, no solo al título. */}
         <View style={[styles.ctaCentrado, { right: 8 * escala }]}>
           <HoodSneakerButton
             onPress={onPress}
@@ -256,7 +248,6 @@ export default function HoodSneakerCampaign({ onPress }: Props) {
 const styles = StyleSheet.create({
   campana: {
     width: "100%",
-    maxWidth: 620,
     alignSelf: "center",
     marginTop: 40,
     backgroundColor: "#191A1E",

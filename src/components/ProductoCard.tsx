@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import { Heart } from "lucide-react-native";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { useFavoritos } from "../context/FavoritosContext";
+import { useTema } from "../context/ThemeContext";
 import type { Producto } from "../data/productos";
 
 type ProductoCardProps = {
@@ -10,6 +11,7 @@ type ProductoCardProps = {
 
 export default function ProductoCard({ producto }: ProductoCardProps) {
   const { cargado, esFavorito, alternarFavorito } = useFavoritos();
+  const { colores } = useTema();
   const seleccionado = esFavorito(producto.id);
 
   return (
@@ -39,16 +41,25 @@ export default function ProductoCard({ producto }: ProductoCardProps) {
         </View>
 
         <View style={styles.info}>
-          <Text style={styles.marca} numberOfLines={1}>
+          <Text
+            style={[styles.marca, { color: colores.azul }]}
+            numberOfLines={1}
+          >
             {producto.marca}
           </Text>
-          <Text style={styles.nombre} numberOfLines={2}>
+          <Text
+            style={[styles.nombre, { color: colores.texto }]}
+            numberOfLines={2}
+          >
             {producto.nombre}
           </Text>
-          <Text style={styles.categoria} numberOfLines={1}>
+          <Text
+            style={[styles.categoria, { color: colores.textoSecundario }]}
+            numberOfLines={1}
+          >
             {producto.categoria}
           </Text>
-          <Text style={styles.precio}>
+          <Text style={[styles.precio, { color: colores.texto }]}>
             ${producto.precio.toLocaleString("es-MX")} MXN
           </Text>
         </View>
@@ -60,13 +71,16 @@ export default function ProductoCard({ producto }: ProductoCardProps) {
         accessibilityRole="button"
         accessibilityLabel={`${seleccionado ? "Quitar" : "Agregar"} ${producto.nombre} ${seleccionado ? "de" : "a"} favoritos`}
         accessibilityState={{ selected: seleccionado, disabled: !cargado }}
-        style={({ pressed }) => [styles.botonFavorito, pressed && styles.pulsado]}
+        style={({ pressed }) => [
+          styles.botonFavorito,
+          pressed && styles.pulsado,
+        ]}
         hitSlop={5}
       >
         <Heart
           size={20}
-          color={seleccionado ? "#5666E9" : "#17181D"}
-          fill={seleccionado ? "#5666E9" : "none"}
+          color={seleccionado ? colores.azul : "#17181D"}
+          fill={seleccionado ? colores.azul : "none"}
           strokeWidth={1.8}
         />
       </Pressable>

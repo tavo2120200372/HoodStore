@@ -1,8 +1,19 @@
 import { router } from "expo-router";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTema } from "../context/ThemeContext";
 
 export default function HoodHeader() {
+  const { width } = useWindowDimensions();
+  const { colores, oscuro } = useTema();
+  const compacto = width < 375;
+
   const abrirNovedades = () => {
     router.push({
       pathname: "/(tabs)/explore",
@@ -11,89 +22,178 @@ export default function HoodHeader() {
   };
 
   return (
-    <SafeAreaView edges={["top"]} style={styles.zona}>
-      <View style={styles.contenedor}>
+    <SafeAreaView edges={["top"]} style={{ backgroundColor: colores.fondo }}>
+      <View
+        style={[
+          styles.contenedor,
+          compacto && styles.contenedorCompacto,
+          { backgroundColor: colores.fondo, borderBottomColor: colores.borde },
+        ]}
+      >
         <Pressable
           onPress={() => router.navigate("/(tabs)")}
           accessibilityRole="button"
           accessibilityLabel="Ir al inicio de HoodStore"
           style={styles.marca}
         >
-          <Text style={styles.nombre} numberOfLines={1} adjustsFontSizeToFit>
-            HOOD<Text style={styles.azul}>STORE.</Text>
+          <Text
+            style={[
+              styles.nombre,
+              compacto && styles.nombreCompacto,
+              { color: colores.texto },
+            ]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+          >
+            HOOD<Text style={{ color: colores.azul }}>STORE.</Text>
           </Text>
-          <Text style={styles.eslogan} numberOfLines={1} adjustsFontSizeToFit>
+          <Text
+            style={[
+              styles.eslogan,
+              compacto && styles.esloganCompacto,
+              { color: colores.textoSecundario },
+            ]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+          >
             STREETWEAR, SIN ETIQUETAS.
           </Text>
         </Pressable>
 
-        <Pressable
-          onPress={abrirNovedades}
-          accessibilityRole="button"
-          accessibilityLabel="Ver todas las prendas nuevas"
-          style={({ pressed }) => [
-            styles.novedades,
-            pressed && styles.novedadesPulsado,
+        <View
+          style={[
+            styles.relieve,
+            compacto && styles.relieveCompacto,
+            {
+              backgroundColor: colores.fondo,
+              shadowColor: colores.sombra,
+              shadowOpacity: oscuro ? 0.35 : 0.28,
+              elevation: oscuro ? 2 : 3,
+            },
           ]}
         >
-          <Text style={styles.novedadesEtiqueta}>NEW</Text>
-          <Text style={styles.novedadesTitulo}>ARRIVALS</Text>
-        </Pressable>
+          <Pressable
+            onPress={abrirNovedades}
+            accessibilityRole="button"
+            accessibilityLabel="Lo más nuevo: ver prendas nuevas"
+            accessibilityHint="Abre el catálogo de productos con etiqueta NUEVO"
+            style={({ pressed }) => [
+              styles.novedades,
+              {
+                backgroundColor: pressed ? colores.presionado : colores.fondo,
+                borderColor: oscuro ? colores.borde : "#FFFFFF",
+              },
+              pressed && styles.novedadesPulsado,
+            ]}
+          >
+            <View
+              pointerEvents="none"
+              style={[styles.acentoLateral, { backgroundColor: colores.azul }]}
+            />
+            <View pointerEvents="none" style={styles.contenidoNovedades}>
+              <Text
+                style={[styles.novedadesEtiqueta, { color: colores.azul }]}
+                numberOfLines={1}
+              >
+                DESCUBRE
+              </Text>
+              <Text
+                style={[styles.novedadesTexto, { color: colores.texto }]}
+                numberOfLines={1}
+              >
+                LO MÁS
+              </Text>
+              <Text
+                style={[styles.novedadesTitulo, { color: colores.azul }]}
+                numberOfLines={1}
+              >
+                NUEVO
+              </Text>
+            </View>
+          </Pressable>
+        </View>
       </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  zona: { backgroundColor: "#FFFFFF" },
   contenedor: {
-    height: 62,
+    height: 68,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 18,
-    backgroundColor: "#FFFFFF",
+    paddingHorizontal: 16,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "#E7E7E9",
   },
-  marca: { flex: 1, minWidth: 0, justifyContent: "center", marginRight: 14 },
+  contenedorCompacto: { paddingHorizontal: 12 },
+  marca: {
+    flex: 1,
+    minWidth: 0,
+    marginRight: 10,
+    justifyContent: "center",
+  },
   nombre: {
-    color: "#17181D",
     fontSize: 23,
     fontWeight: "900",
     letterSpacing: -1.1,
   },
-  azul: { color: "#5666E9" },
+  nombreCompacto: { fontSize: 20 },
   eslogan: {
-    color: "#71717A",
     fontSize: 8,
     fontWeight: "800",
-    letterSpacing: 1,
+    letterSpacing: 0.9,
     marginTop: 3,
   },
-  novedades: {
-    width: 110,
-    height: 43,
-    justifyContent: "center",
-    paddingHorizontal: 12,
-    backgroundColor: "#F0F1FF",
-    borderRadius: 10,
+  esloganCompacto: { fontSize: 7.2 },
+  relieve: {
+    width: 116,
+    height: 52,
+    borderRadius: 14,
+    shadowOffset: { width: 3, height: 4 },
+    shadowRadius: 6,
   },
-  novedadesPulsado: {
-    backgroundColor: "#E1E4FF",
-    transform: [{ scale: 0.97 }],
+  relieveCompacto: { width: 108, height: 50 },
+  novedades: {
+    flex: 1,
+    borderRadius: 14,
+    borderWidth: 1,
+    justifyContent: "center",
+  },
+  novedadesPulsado: { transform: [{ scale: 0.97 }] },
+  acentoLateral: {
+    position: "absolute",
+    left: 9,
+    top: 8,
+    bottom: 8,
+    width: 3,
+    borderRadius: 3,
+  },
+  contenidoNovedades: {
+    paddingLeft: 21,
+    paddingRight: 5,
+    justifyContent: "center",
   },
   novedadesEtiqueta: {
-    fontSize: 9,
-    letterSpacing: 1.7,
+    fontSize: 7,
+    lineHeight: 9,
     fontWeight: "900",
-    color: "#5666E9",
+    letterSpacing: 1,
+    includeFontPadding: false,
+  },
+  novedadesTexto: {
+    fontSize: 11,
+    lineHeight: 13,
+    fontWeight: "900",
+    includeFontPadding: false,
   },
   novedadesTitulo: {
-    fontSize: 12,
-    letterSpacing: 0.4,
+    fontSize: 15,
+    lineHeight: 17,
     fontWeight: "900",
-    color: "#17181D",
-    marginTop: 1,
+    letterSpacing: -0.2,
+    includeFontPadding: false,
   },
 });

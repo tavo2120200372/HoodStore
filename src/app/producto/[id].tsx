@@ -11,9 +11,9 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useCarrito } from "../../context/CarritoContext";
+import { useTema } from "../../context/ThemeContext";
 import { productos } from "../../data/productos";
 
-// Separar tallas cuando tienen formato MX|EU
 const obtenerTallaVisual = (talla: string) => {
   const [principal, secundaria] = talla.split("|");
 
@@ -24,6 +24,7 @@ const obtenerTallaVisual = (talla: string) => {
 };
 
 export default function DetalleProducto() {
+  const { colores, oscuro } = useTema();
   const { id } = useLocalSearchParams<{ id: string }>();
 
   const [tallaSeleccionada, setTallaSeleccionada] = useState<string | null>(
@@ -32,7 +33,6 @@ export default function DetalleProducto() {
 
   const [anchoDisponibleTallas, setAnchoDisponibleTallas] = useState(0);
 
-  // Exactamente seis cuadros visibles; los restantes se desplazan.
   const separacionTallas = 5;
   const anchoBotonTalla =
     anchoDisponibleTallas > 0
@@ -41,15 +41,12 @@ export default function DetalleProducto() {
 
   const { agregarProducto } = useCarrito();
 
-  // Buscar el producto seleccionado
   const producto = productos.find((item) => item.id === id);
 
-  // Restablecer la talla cuando cambia el producto
   useEffect(() => {
     setTallaSeleccionada(null);
   }, [id]);
 
-  // Regresar a la pantalla anterior
   const volver = () => {
     if (router.canGoBack()) {
       router.back();
@@ -58,22 +55,27 @@ export default function DetalleProducto() {
     }
   };
 
-  // Mostrar aviso si el producto no existe
   if (!producto) {
     return (
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView
+        style={[styles.container, { backgroundColor: colores.fondo }]}
+        edges={["top", "bottom"]}
+      >
         <View style={styles.vacio}>
-          <Text style={styles.titulo}>Producto no encontrado</Text>
+          <Text style={[styles.titulo, { color: colores.texto }]}>
+            Producto no encontrado
+          </Text>
 
           <Pressable onPress={volver} accessibilityRole="button">
-            <Text style={styles.volver}>Volver al catálogo</Text>
+            <Text style={[styles.volver, { color: colores.texto }]}>
+              Volver al catálogo
+            </Text>
           </Pressable>
         </View>
       </SafeAreaView>
     );
   }
 
-  // Agregar producto al carrito
   const manejarAgregarCarrito = () => {
     if (producto.tallas?.length && !tallaSeleccionada) {
       Alert.alert(
@@ -101,7 +103,6 @@ export default function DetalleProducto() {
     );
   };
 
-  // Guía de tallas provisional
   const mostrarGuiaTallas = () => {
     Alert.alert(
       "Guía de tallas",
@@ -110,26 +111,24 @@ export default function DetalleProducto() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top", "bottom"]}>
-      {/* Encabezado */}
-      <View style={styles.header}>
+    <SafeAreaView
+      style={[styles.container, { backgroundColor: colores.fondo }]}
+      edges={["top", "bottom"]}
+    >
+      <View style={[styles.header, { backgroundColor: colores.fondo }]}>
         <Pressable
           onPress={volver}
           accessibilityRole="button"
           accessibilityLabel="Volver"
         >
-          <Text style={styles.volver}>Volver</Text>
+          <Text style={[styles.volver, { color: colores.texto }]}>Volver</Text>
         </Pressable>
-
-        <Text style={styles.headerTitulo}>HOODSTORE / PRODUCTO</Text>
       </View>
 
-      {/* Contenido del producto */}
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.contenido}
       >
-        {/* Imagen principal */}
         <View
           style={[styles.contenedorImagen, { backgroundColor: producto.color }]}
         >
@@ -140,7 +139,6 @@ export default function DetalleProducto() {
             accessibilityLabel={producto.nombre}
           />
 
-          {/* Etiqueta del producto */}
           {producto.etiqueta && (
             <View style={styles.etiqueta}>
               <Text style={styles.etiquetaTexto}>{producto.etiqueta}</Text>
@@ -148,18 +146,24 @@ export default function DetalleProducto() {
           )}
         </View>
 
-        {/* Información principal */}
         <View style={styles.informacion}>
-          <Text style={styles.marca}>{producto.marca}</Text>
+          <Text style={[styles.marca, { color: colores.azul }]}>
+            {producto.marca}
+          </Text>
 
-          <Text style={styles.titulo}>{producto.nombre}</Text>
+          <Text style={[styles.titulo, { color: colores.texto }]}>
+            {producto.nombre}
+          </Text>
 
-          <Text style={styles.categoria}>{producto.categoria}</Text>
+          <Text style={[styles.categoria, { color: colores.textoSecundario }]}>
+            {producto.categoria}
+          </Text>
 
-          {/* Selector de tallas: seis visibles y scroll cuando haya más */}
           {producto.tallas && producto.tallas.length > 0 && (
             <View style={styles.seccionTallas}>
-              <Text style={styles.tituloTallas}>Selecciona Talla</Text>
+              <Text style={[styles.tituloTallas, { color: colores.texto }]}>
+                Selecciona Talla
+              </Text>
 
               <ScrollView
                 horizontal
@@ -183,8 +187,18 @@ export default function DetalleProducto() {
                       onPress={() => setTallaSeleccionada(talla)}
                       style={[
                         styles.botonTalla,
-                        { width: anchoBotonTalla },
-                        seleccionada && styles.botonTallaActiva,
+                        {
+                          width: anchoBotonTalla,
+                          backgroundColor: colores.superficie,
+                          borderColor: colores.borde,
+                        },
+                        seleccionada && [
+                          styles.botonTallaActiva,
+                          {
+                            backgroundColor: colores.azulSuave,
+                            borderColor: colores.azul,
+                          },
+                        ],
                       ]}
                       accessibilityRole="button"
                       accessibilityLabel={`Seleccionar talla ${principal}${
@@ -193,7 +207,10 @@ export default function DetalleProducto() {
                       accessibilityState={{ selected: seleccionada }}
                     >
                       <Text
-                        style={styles.textoTallaPrincipal}
+                        style={[
+                          styles.textoTallaPrincipal,
+                          { color: colores.texto },
+                        ]}
                         numberOfLines={1}
                         adjustsFontSizeToFit
                         minimumFontScale={0.7}
@@ -203,7 +220,10 @@ export default function DetalleProducto() {
 
                       {secundaria && (
                         <Text
-                          style={styles.textoTallaSecundario}
+                          style={[
+                            styles.textoTallaSecundario,
+                            { color: colores.textoSecundario },
+                          ]}
                           numberOfLines={1}
                           adjustsFontSizeToFit
                           minimumFontScale={0.75}
@@ -221,61 +241,124 @@ export default function DetalleProducto() {
                   onPress={mostrarGuiaTallas}
                   accessibilityRole="button"
                 >
-                  <Text style={styles.guiaTallasTexto}>Guía de tallas</Text>
+                  <Text
+                    style={[styles.guiaTallasTexto, { color: colores.azul }]}
+                  >
+                    Guía de tallas
+                  </Text>
                 </Pressable>
 
-                <Text style={styles.recomendacionTalla}>
+                <Text
+                  style={[
+                    styles.recomendacionTalla,
+                    { color: colores.textoSecundario },
+                  ]}
+                >
                   Consulta las medidas antes de elegir
                 </Text>
               </View>
             </View>
           )}
 
-          {/* Separador */}
-          <View style={styles.separador} />
+          <View
+            style={[styles.separador, { backgroundColor: colores.borde }]}
+          />
 
-          {/* Descripción */}
-          <Text style={styles.seccionTitulo}>Acerca del producto</Text>
+          <Text style={[styles.seccionTitulo, { color: colores.texto }]}>
+            Acerca del producto
+          </Text>
 
-          <Text style={styles.descripcion}>{producto.descripcion}</Text>
+          <Text
+            style={[styles.descripcion, { color: colores.textoSecundario }]}
+          >
+            {producto.descripcion}
+          </Text>
 
-          {/* Información adicional */}
-          <View style={styles.detalles}>
-            <View style={styles.detalleFila}>
-              <Text style={styles.detalleLabel}>Marca</Text>
+          <View style={[styles.detalles, { borderTopColor: colores.borde }]}>
+            <View
+              style={[styles.detalleFila, { borderBottomColor: colores.borde }]}
+            >
+              <Text
+                style={[
+                  styles.detalleLabel,
+                  { color: colores.textoSecundario },
+                ]}
+              >
+                Marca
+              </Text>
 
-              <Text style={styles.detalleValor}>{producto.marca}</Text>
+              <Text style={[styles.detalleValor, { color: colores.texto }]}>
+                {producto.marca}
+              </Text>
             </View>
 
-            <View style={styles.detalleFila}>
-              <Text style={styles.detalleLabel}>Categoría</Text>
+            <View
+              style={[styles.detalleFila, { borderBottomColor: colores.borde }]}
+            >
+              <Text
+                style={[
+                  styles.detalleLabel,
+                  { color: colores.textoSecundario },
+                ]}
+              >
+                Categoría
+              </Text>
 
-              <Text style={styles.detalleValor}>{producto.categoria}</Text>
+              <Text style={[styles.detalleValor, { color: colores.texto }]}>
+                {producto.categoria}
+              </Text>
             </View>
 
-            <View style={styles.detalleFila}>
-              <Text style={styles.detalleLabel}>Referencia</Text>
+            <View
+              style={[styles.detalleFila, { borderBottomColor: colores.borde }]}
+            >
+              <Text
+                style={[
+                  styles.detalleLabel,
+                  { color: colores.textoSecundario },
+                ]}
+              >
+                Referencia
+              </Text>
 
-              <Text style={styles.detalleValor}>MS-{producto.id}</Text>
+              <Text style={[styles.detalleValor, { color: colores.texto }]}>
+                MS-{producto.id}
+              </Text>
             </View>
           </View>
         </View>
       </ScrollView>
 
-      {/* Barra fija de compra */}
-      <View style={styles.barraCompra}>
+      <View
+        style={[
+          styles.barraCompra,
+          {
+            backgroundColor: colores.superficie,
+            borderTopColor: colores.borde,
+          },
+        ]}
+      >
         <View style={styles.precioContenedor}>
-          <Text style={styles.precioLabel}>PRECIO</Text>
+          <Text
+            style={[styles.precioLabel, { color: colores.textoSecundario }]}
+          >
+            PRECIO
+          </Text>
 
-          <Text style={styles.precio}>
+          <Text style={[styles.precio, { color: colores.texto }]}>
             ${producto.precio.toLocaleString("es-MX")}
           </Text>
 
-          <Text style={styles.moneda}>MXN</Text>
+          <Text style={[styles.moneda, { color: colores.textoSecundario }]}>
+            MXN
+          </Text>
         </View>
 
         <Pressable
-          style={styles.botonComprar}
+          style={[
+            styles.botonComprar,
+            { backgroundColor: oscuro ? "#5666E9" : "#17181D" },
+          ]}
           onPress={manejarAgregarCarrito}
           accessibilityRole="button"
           accessibilityLabel="Agregar al carrito"
@@ -287,14 +370,12 @@ export default function DetalleProducto() {
   );
 }
 
-// Estilos de la pantalla
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#FAFAF8",
   },
 
-  // Encabezado
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -316,12 +397,10 @@ const styles = StyleSheet.create({
     color: "#777982",
   },
 
-  // Contenido
   contenido: {
     paddingBottom: 35,
   },
 
-  // Imagen del producto
   contenedorImagen: {
     width: "100%",
     aspectRatio: 1,
@@ -333,7 +412,6 @@ const styles = StyleSheet.create({
     height: "100%",
   },
 
-  // Etiqueta
   etiqueta: {
     position: "absolute",
     top: 20,
@@ -351,7 +429,6 @@ const styles = StyleSheet.create({
     color: "#17181D",
   },
 
-  // Información principal
   informacion: {
     paddingHorizontal: 22,
     paddingTop: 28,
@@ -378,8 +455,6 @@ const styles = StyleSheet.create({
     color: "#85868D",
     marginTop: 10,
   },
-
-  // Selector de tallas
 
   seccionTallas: {
     marginTop: 25,
@@ -433,7 +508,6 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
 
-  // Guía de tallas
   filaGuiaTallas: {
     marginTop: 18,
     flexDirection: "row",
@@ -455,7 +529,6 @@ const styles = StyleSheet.create({
     color: "#777982",
   },
 
-  // Descripción
   separador: {
     height: 1,
     backgroundColor: "#E5E5E8",
@@ -475,7 +548,6 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
 
-  // Detalles adicionales
   detalles: {
     marginTop: 30,
     borderTopWidth: 1,
@@ -503,7 +575,6 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
 
-  // Barra de compra
   barraCompra: {
     backgroundColor: "#FFFFFF",
     borderTopWidth: 1,
@@ -555,7 +626,6 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
 
-  // Producto no encontrado
   vacio: {
     flex: 1,
     alignItems: "center",

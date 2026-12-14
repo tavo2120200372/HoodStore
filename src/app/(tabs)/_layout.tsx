@@ -7,24 +7,36 @@ import {
   UserRound,
 } from "lucide-react-native";
 import { StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import HoodHeader from "../../components/HoodHeader";
-
-const AZUL = "#5666E9";
-const INACTIVO = "#85868E";
+import { useTema } from "../../context/ThemeContext";
 
 export default function TabLayout() {
+  const { colores, oscuro } = useTema();
+  const insets = useSafeAreaInsets();
+
   return (
-    <View style={styles.contenedor}>
+    <View style={[styles.contenedor, { backgroundColor: colores.fondo }]}>
       <HoodHeader />
       <Tabs
         screenOptions={{
           headerShown: false,
           tabBarHideOnKeyboard: true,
-          tabBarActiveTintColor: AZUL,
-          tabBarInactiveTintColor: INACTIVO,
+          tabBarActiveTintColor: colores.azul,
+          tabBarInactiveTintColor: oscuro ? colores.textoSecundario : "#85868E",
+          tabBarShowLabel: true,
+          tabBarLabelPosition: "below-icon",
           tabBarLabelStyle: styles.etiqueta,
           tabBarIconStyle: styles.icono,
-          tabBarStyle: styles.barra,
+          tabBarStyle: [
+            styles.barra,
+            {
+              backgroundColor: colores.superficie,
+              borderTopColor: colores.borde,
+              height: 66 + Math.max(insets.bottom, 8),
+              paddingBottom: Math.max(insets.bottom, 8),
+            },
+          ],
           tabBarItemStyle: styles.item,
         }}
       >
@@ -97,9 +109,9 @@ const styles = StyleSheet.create({
   etiqueta: {
     fontSize: 10,
     fontWeight: "600",
-    marginTop: 3,
+    marginTop: 0,
   },
   icono: {
-    marginTop: 2,
+    marginTop: 0,
   },
 });

@@ -9,6 +9,7 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
+import { useTema } from "../context/ThemeContext";
 import type { Producto } from "../data/productos";
 
 const ANCHO_MAXIMO_TARJETA = 159;
@@ -65,7 +66,6 @@ function CategoriaCard({ categoria, producto, ancho, onPress }: CardProps) {
           { height: ancho + ALTO_PIE, transform: [{ scale: escala }] },
         ]}
       >
-        {/* Foto cuadrada: sin bandas de relleno entre imagen y pie. */}
         <View style={[styles.fotoContenedor, { height: ancho }]}>
           {producto ? (
             <Image
@@ -79,7 +79,6 @@ function CategoriaCard({ categoria, producto, ancho, onPress }: CardProps) {
           )}
         </View>
 
-        {/* Solo el pie lleva fondo negro, como en la referencia. */}
         <View style={styles.pieTarjeta}>
           <View>
             <Text
@@ -111,10 +110,9 @@ export default function HoodExploreCategories({
   onViewAll,
 }: Props) {
   const { width: anchoPantalla } = useWindowDimensions();
+  const { colores } = useTema();
   const [anchoContenedor, setAnchoContenedor] = useState(0);
 
-  // La sección está dentro del padding horizontal de 18 del Inicio.
-  // Tomamos el ancho medido y calculamos dos tarjetas completas por fila.
   const disponible = anchoContenedor || Math.max(1, anchoPantalla - 36);
   const anchoTarjeta = Math.min(
     ANCHO_MAXIMO_TARJETA,
@@ -123,7 +121,7 @@ export default function HoodExploreCategories({
 
   return (
     <View
-      style={styles.seccion}
+      style={[styles.seccion, { backgroundColor: colores.fondo }]}
       onLayout={({ nativeEvent }) => {
         const nuevo = nativeEvent.layout.width;
         if (nuevo > 0 && Math.abs(nuevo - anchoContenedor) > 1) {
@@ -132,8 +130,10 @@ export default function HoodExploreCategories({
       }}
     >
       <View style={styles.encabezado}>
-        <Text style={styles.titulo}>Encuentra tu estilo.</Text>
-        <Text style={styles.subtitulo}>
+        <Text style={[styles.titulo, { color: colores.texto }]}>
+          Encuentra tu estilo.
+        </Text>
+        <Text style={[styles.subtitulo, { color: colores.textoSecundario }]}>
           Empieza por lo que mejor va contigo.
         </Text>
       </View>
@@ -160,14 +160,18 @@ export default function HoodExploreCategories({
       </ScrollView>
 
       <View style={styles.pieSeccion}>
-        <Text style={styles.indicacion}>DESLIZA PARA EXPLORAR</Text>
+        <Text style={[styles.indicacion, { color: colores.textoSecundario }]}>
+          DESLIZA PARA EXPLORAR
+        </Text>
         <Pressable
           onPress={onViewAll}
           accessibilityRole="button"
           accessibilityLabel="Ver catálogo completo"
           style={({ pressed }) => [styles.verTodo, pressed && styles.pulsado]}
         >
-          <Text style={styles.verTodoTexto}>VER TODO</Text>
+          <Text style={[styles.verTodoTexto, { color: colores.azul }]}>
+            VER TODO
+          </Text>
         </Pressable>
       </View>
     </View>
@@ -176,7 +180,7 @@ export default function HoodExploreCategories({
 
 const styles = StyleSheet.create({
   seccion: {
-    marginTop: 38,
+    marginTop: 20,
     marginBottom: 4,
   },
   encabezado: {
@@ -204,11 +208,9 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     overflow: "hidden",
     backgroundColor: "#191A20",
-    // El contenedor recorta ambas partes con las mismas esquinas.
   },
   fotoContenedor: {
     width: "100%",
-    // La altura se obtiene del ancho disponible en la tarjeta.
     backgroundColor: "#FFFFFF",
     justifyContent: "center",
     alignItems: "center",
@@ -217,7 +219,6 @@ const styles = StyleSheet.create({
   foto: {
     width: "100%",
     height: "100%",
-    // Sin padding ni márgenes: la imagen toca directamente el pie negro.
   },
   sinFoto: {
     color: "#777771",

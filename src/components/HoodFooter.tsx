@@ -1,6 +1,7 @@
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
-import { useRouter } from "expo-router";
+import { useTema } from "../context/ThemeContext";
 
 type SeccionId = "recursos" | "ayuda" | "marca" | "promociones";
 
@@ -32,8 +33,9 @@ function SeccionFooter({
   abierta,
   onToggle,
 }: SeccionFooterProps) {
+  const { colores } = useTema();
   return (
-    <View style={styles.seccion}>
+    <View style={[styles.seccion, { borderBottomColor: colores.borde }]}>
       <Pressable
         onPress={() => onToggle(id)}
         style={({ pressed }) => [
@@ -44,8 +46,15 @@ function SeccionFooter({
         accessibilityLabel={`${titulo}, ${abierta ? "contraer" : "expandir"}`}
         accessibilityState={{ expanded: abierta }}
       >
-        <Text style={styles.tituloSeccion}>{titulo}</Text>
-        <Text style={[styles.indicador, abierta && styles.indicadorActivo]}>
+        <Text style={[styles.tituloSeccion, { color: colores.texto }]}>
+          {titulo}
+        </Text>
+        <Text
+          style={[
+            styles.indicador,
+            { color: abierta ? colores.azul : colores.texto },
+          ]}
+        >
           {abierta ? "−" : "+"}
         </Text>
       </Pressable>
@@ -62,7 +71,11 @@ function SeccionFooter({
               ]}
               accessibilityRole="button"
             >
-              <Text style={styles.enlaceTexto}>{enlace.texto}</Text>
+              <Text
+                style={[styles.enlaceTexto, { color: colores.textoSecundario }]}
+              >
+                {enlace.texto}
+              </Text>
             </Pressable>
           ))}
         </View>
@@ -71,16 +84,23 @@ function SeccionFooter({
   );
 }
 
-export default function HoodFooter() {
+type HoodFooterProps = {
+  sinMargenSuperior?: boolean;
+};
+
+export default function HoodFooter({
+  sinMargenSuperior = false,
+}: HoodFooterProps) {
   const router = useRouter();
+  const { colores } = useTema();
   const [seccionAbierta, setSeccionAbierta] = useState<SeccionId | null>(
-    "recursos"
+    "recursos",
   );
 
   const avisarPendiente = (apartado: string) => {
     Alert.alert(
       apartado,
-      "Esta sección todavía está en desarrollo en HoodStore."
+      "Esta sección todavía está en desarrollo en HoodStore.",
     );
   };
 
@@ -171,7 +191,13 @@ export default function HoodFooter() {
   ];
 
   return (
-    <View style={styles.footer}>
+    <View
+      style={[
+        styles.footer,
+        sinMargenSuperior && styles.sinMargenSuperior,
+        { backgroundColor: colores.superficie, borderTopColor: colores.borde },
+      ]}
+    >
       <View style={styles.interior}>
         {secciones.map((seccion) => (
           <SeccionFooter
@@ -182,18 +208,27 @@ export default function HoodFooter() {
           />
         ))}
 
-        <View style={styles.region}>
-          <Text style={styles.regionTexto}>México</Text>
+        <View style={[styles.region, { borderBottomColor: colores.borde }]}>
+          <Text
+            style={[styles.regionTexto, { color: colores.textoSecundario }]}
+          >
+            México
+          </Text>
         </View>
 
         <View style={styles.marcaPie}>
-          <Text style={styles.marcaTexto}>
-            HOOD<Text style={styles.marcaAzul}>STORE.</Text>
+          <Text style={[styles.marcaTexto, { color: colores.texto }]}>
+            HOOD
+            <Text style={[styles.marcaAzul, { color: colores.azul }]}>
+              STORE.
+            </Text>
           </Text>
-          <Text style={styles.slogan}>STREETWEAR, SIN ETIQUETAS.</Text>
+          <Text style={[styles.slogan, { color: colores.textoSecundario }]}>
+            STREETWEAR, SIN ETIQUETAS.
+          </Text>
         </View>
 
-        <Text style={styles.copyright}>
+        <Text style={[styles.copyright, { color: colores.textoSecundario }]}>
           © {new Date().getFullYear()} HoodStore. Todos los derechos reservados.
         </Text>
 
@@ -208,7 +243,11 @@ export default function HoodFooter() {
               ]}
               accessibilityRole="button"
             >
-              <Text style={styles.legalTexto}>{texto}</Text>
+              <Text
+                style={[styles.legalTexto, { color: colores.textoSecundario }]}
+              >
+                {texto}
+              </Text>
             </Pressable>
           ))}
         </View>
@@ -224,6 +263,9 @@ const styles = StyleSheet.create({
     backgroundColor: COLORES.fondo,
     borderTopWidth: 1,
     borderTopColor: COLORES.linea,
+  },
+  sinMargenSuperior: {
+    marginTop: 0,
   },
   interior: {
     paddingHorizontal: 24,
