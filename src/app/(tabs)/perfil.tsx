@@ -36,7 +36,11 @@ export default function PerfilScreen() {
   const { colores, oscuro, modo } = useTema();
   const [ajustesAbiertos, setAjustesAbiertos] = useState(false);
   const [aparienciaAbierta, setAparienciaAbierta] = useState(false);
+  const [anchoMiniaturas, setAnchoMiniaturas] = useState(0);
   const cantidad = productosFavoritos.length;
+  const separacionMiniaturas = 8;
+  const anchoMiniatura =
+    anchoMiniaturas > 0 ? (anchoMiniaturas - separacionMiniaturas * 3) / 4 : 60;
   const nombreTema =
     modo === "claro" ? "Claro" : modo === "oscuro" ? "Oscuro" : "Automático";
 
@@ -98,31 +102,50 @@ export default function PerfilScreen() {
           </View>
 
           {productosFavoritos.length > 0 ? (
-            <View style={styles.miniaturas}>
-              {productosFavoritos.slice(0, 3).map((producto) => (
-                <Pressable
-                  key={producto.id}
-                  onPress={() =>
-                    router.push({
-                      pathname: "/producto/[id]",
-                      params: { id: producto.id },
-                    })
-                  }
-                  accessibilityRole="button"
-                  accessibilityLabel={`Ver ${producto.nombre}`}
-                  style={[
-                    styles.miniaturaMarco,
-                    { backgroundColor: colores.superficieElevada },
-                  ]}
-                >
-                  <Image
-                    source={producto.imagen}
-                    style={styles.miniatura}
-                    resizeMode="contain"
-                    accessibilityLabel={producto.nombre}
-                  />
-                </Pressable>
-              ))}
+            <View
+              style={styles.miniaturasContenedor}
+              onLayout={({ nativeEvent }) => {
+                const ancho = nativeEvent.layout.width;
+                if (Math.abs(ancho - anchoMiniaturas) > 1) {
+                  setAnchoMiniaturas(ancho);
+                }
+              }}
+            >
+              <ScrollView
+                horizontal
+                scrollEnabled={cantidad > 4}
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.miniaturas}
+              >
+                {productosFavoritos.map((producto) => (
+                  <Pressable
+                    key={producto.id}
+                    onPress={() =>
+                      router.push({
+                        pathname: "/producto/[id]",
+                        params: { id: producto.id },
+                      })
+                    }
+                    accessibilityRole="button"
+                    accessibilityLabel={`Ver ${producto.nombre}`}
+                    style={[
+                      styles.miniaturaMarco,
+                      {
+                        width: anchoMiniatura,
+                        height: anchoMiniatura,
+                        backgroundColor: colores.superficieElevada,
+                      },
+                    ]}
+                  >
+                    <Image
+                      source={producto.imagen}
+                      style={styles.miniatura}
+                      resizeMode="contain"
+                      accessibilityLabel={producto.nombre}
+                    />
+                  </Pressable>
+                ))}
+              </ScrollView>
             </View>
           ) : (
             <Text
@@ -391,10 +414,16 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   contadorTexto: { fontSize: 24, fontWeight: "900" },
-  miniaturas: { flexDirection: "row", gap: 10, marginTop: 19 },
+  miniaturasContenedor: {
+    width: "100%",
+    marginTop: 19,
+    overflow: "hidden",
+  },
+  miniaturas: {
+    flexDirection: "row",
+    gap: 8,
+  },
   miniaturaMarco: {
-    width: 72,
-    height: 72,
     borderRadius: 11,
     overflow: "hidden",
   },
