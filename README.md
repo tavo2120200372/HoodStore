@@ -54,3 +54,29 @@ Join our community of developers creating universal apps.
 
 - [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
 - [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+
+## Screenshots
+
+### Home & Featured Products
+
+<p align="center">
+  <img src="docs/screenshots/Home.jpeg" width="250" alt="Home Screen" />
+  <img src="docs/screenshots/Home02.jpeg" width="250" alt="Featured Products" />
+  <img src="docs/screenshots/featured.jpeg" width="250" alt="Featured Products" />
+   <img src="docs/screenshots/HomeFooter.jpeg" width="250" alt="Featured Products" />
+</p>
+
+### Catalog & Product Details
+
+<p align="center">
+  <img src="docs/screenshots/catalog.jpeg" width="250" alt="Product Catalog" />
+  <img src="docs/screenshots/product-detail.jpeg" width="250" alt="Product Details" />
+</p>
+
+### Shopping Bag & Profile
+
+<p align="center">
+  <img src="docs/screenshots/bag.jpeg" width="250" alt="Size Selection" />
+  <img src="docs/screenshots/Profile.jpeg" width="250" alt="Shopping Cart" />
+   <img src="docs/screenshots/ProfileSett.jpeg" width="250" alt="Shopping Cart" />
+</p>
