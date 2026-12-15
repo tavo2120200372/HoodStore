@@ -1,82 +1,160 @@
-# Welcome to your Expo app 👋
+# HOODSTORE
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+### Mobile E-commerce Application
 
-## Get started
+HoodStore is a mobile e-commerce application focused on streetwear, clothing, footwear, and accessories.
 
-1. Install dependencies
+Developed with React Native, TypeScript, and Expo, the project focuses on modern user interfaces, reusable components, intuitive navigation, and global state management.
 
-   ```bash
-   npm install
-   ```
+This project is part of my software development portfolio and demonstrates my practical knowledge of mobile application development.
 
-2. Start the app
+**Project Status:** In Development
 
-   ```bash
-   npx expo start
-   ```
+## Technologies
 
-In the output, you'll find options to open the app in a
+| Technology   | Purpose                                |
+| ------------ | -------------------------------------- |
+| React Native | Mobile application development         |
+| TypeScript   | Static typing and code maintainability |
+| Expo         | Application development environment    |
+| Expo Router  | File-based navigation                  |
+| React        | Component-based development            |
+| Context API  | Global state management                |
+| StyleSheet   | User interface styling                 |
+| Git          | Version control                        |
+| GitHub       | Source code management                 |
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Main Features
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- Modern e-commerce user interface.
+- Home screen with promotional campaigns.
+- Featured products and collections.
+- Product catalog and category navigation.
+- Product detail screens.
+- Product size selection.
+- Shopping bag management.
+- User profile and settings interfaces.
+- Reusable UI components.
+- Global state management using Context API.
+- Responsive mobile layouts.
+- Local image asset management.
 
 ## Screenshots
 
-### Home & Featured Products
+### Home Screen
 
 <p align="center">
-  <img src="docs/screenshots/Home.jpeg" width="250" alt="Home Screen" />
-  <img src="docs/screenshots/Home02.jpeg" width="250" alt="Featured Products" />
-  <img src="docs/screenshots/featured.jpeg" width="250" alt="Featured Products" />
-   <img src="docs/screenshots/HomeFooter.jpeg" width="250" alt="Featured Products" />
+  <img src="docs/screenshots/Home.jpeg" width="220" alt="Home Screen" />
+  <img src="docs/screenshots/Home02.jpeg" width="220" alt="Home Screen Additional View" />
 </p>
 
-### Catalog & Product Details
+### Featured Products & Home Footer
 
 <p align="center">
-  <img src="docs/screenshots/catalog.jpeg" width="250" alt="Product Catalog" />
-  <img src="docs/screenshots/product-detail.jpeg" width="250" alt="Product Details" />
+  <img src="docs/screenshots/featured.jpeg" width="220" alt="Featured Products" />
+  <img src="docs/screenshots/HomeFooter.jpeg" width="220" alt="Home Footer" />
 </p>
 
-### Shopping Bag & Profile
+### Product Catalog & Product Details
 
 <p align="center">
-  <img src="docs/screenshots/bag.jpeg" width="250" alt="Size Selection" />
-  <img src="docs/screenshots/Profile.jpeg" width="250" alt="Shopping Cart" />
-   <img src="docs/screenshots/ProfileSett.jpeg" width="250" alt="Shopping Cart" />
+  <img src="docs/screenshots/catalog.jpeg" width="220" alt="Product Catalog" />
+  <img src="docs/screenshots/product-detail.jpeg" width="220" alt="Product Details" />
 </p>
+
+### Shopping Bag & User Profile
+
+<p align="center">
+  <img src="docs/screenshots/bag.jpeg" width="220" alt="Shopping Bag" />
+  <img src="docs/screenshots/Profile.jpeg" width="220" alt="User Profile" />
+</p>
+
+### Profile Settings
+
+<p align="center">
+  <img src="docs/screenshots/ProfileSett.jpeg" width="220" alt="Profile Settings" />
+</p>
+
+## Technical Implementation
+
+### Component-Based Architecture
+
+The application uses reusable components to improve code organization, consistency, and maintainability across different screens.
+
+### Navigation
+
+Expo Router provides file-based navigation between the home screen, product catalog, product details, and other application screens.
+
+### State Management
+
+React Context API is used to manage shared application state and shopping bag functionality.
+
+### Type Safety
+
+TypeScript is used to define data structures, component properties, and application logic, improving code reliability and maintainability.
+
+### User Interface
+
+The application focuses on visual consistency, responsive layouts, product presentation, and an intuitive shopping experience.
+
+## Installation and Setup
+
+### Prerequisites
+
+- Node.js
+- npm
+- Git
+- Expo Go or a compatible mobile development environment
+
+### 1. Clone the repository
+
+Clone this repository using its GitHub URL.
+
+### 2. Install dependencies
+
+```bash
+npm install
+```
+
+### 3. Start the application
+
+```bash
+npx expo start
+```
+
+### 4. Run the application
+
+Open the application using Expo Go on a compatible mobile device or launch it through an available emulator.
+
+## Development Objectives
+
+This project was created to strengthen practical software development skills in:
+
+- Mobile application development.
+- React Native and TypeScript.
+- Component-based architecture.
+- Application navigation.
+- Global state management.
+- UI/UX implementation.
+- Code organization and maintainability.
+- Git and GitHub workflows.
+
+## Future Improvements
+
+- Backend and REST API integration.
+- User authentication.
+- Database integration.
+- Product inventory management.
+- Persistent shopping bag.
+- Checkout and payment integration.
+- Automated software testing.
+- Application performance optimization.
+
+## Author
+
+**Octavio Soria García**
+
+Software Engineer | Software Development
+
+- [GitHub](https://github.com/tavo2120200372)
+- [LinkedIn](https://www.linkedin.com/in/octavio-soria-garcia)
