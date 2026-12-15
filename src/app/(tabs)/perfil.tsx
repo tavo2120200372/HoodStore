@@ -1,5 +1,17 @@
 import { router } from "expo-router";
 import {
+  Bell,
+  ChevronDown,
+  ChevronRight,
+  ChevronUp,
+  CreditCard,
+  Headphones,
+  MapPin,
+  Package,
+  Settings,
+} from "lucide-react-native";
+import { useState } from "react";
+import {
   Image,
   Pressable,
   ScrollView,
@@ -11,137 +23,447 @@ import HoodThemeSelector from "../../components/HoodThemeSelector";
 import { useFavoritos } from "../../context/FavoritosContext";
 import { useTema } from "../../context/ThemeContext";
 
+const opcionesPendientes = [
+  { titulo: "Mis pedidos", Icono: Package },
+  { titulo: "Direcciones de envío", Icono: MapPin },
+  { titulo: "Métodos de pago", Icono: CreditCard },
+  { titulo: "Notificaciones", Icono: Bell },
+  { titulo: "Ayuda y soporte", Icono: Headphones },
+];
+
 export default function PerfilScreen() {
   const { productosFavoritos, cargado } = useFavoritos();
-  const { colores, oscuro } = useTema();
+  const { colores, oscuro, modo } = useTema();
+  const [ajustesAbiertos, setAjustesAbiertos] = useState(false);
+  const [aparienciaAbierta, setAparienciaAbierta] = useState(false);
   const cantidad = productosFavoritos.length;
+  const nombreTema =
+    modo === "claro" ? "Claro" : modo === "oscuro" ? "Oscuro" : "Automático";
 
   return (
     <ScrollView
       style={[styles.pagina, { backgroundColor: colores.fondo }]}
       contentContainerStyle={styles.contenido}
+      showsVerticalScrollIndicator={false}
     >
-      <Text style={[styles.titulo, { color: colores.texto }]}>Mi perfil</Text>
-      <View
-        style={[
-          styles.panel,
-          { backgroundColor: colores.superficie, borderColor: colores.borde },
-        ]}
-      >
-        <Text style={[styles.panelTitulo, { color: colores.texto }]}>
-          MIS FAVORITOS
-        </Text>
-        <Text style={[styles.numero, { color: colores.azul }]}>
-          {cargado ? cantidad : "..."}
-        </Text>
-        <Text
-          style={[styles.panelDescripcion, { color: colores.textoSecundario }]}
-        >
-          {cantidad === 1
-            ? "Prenda guardada en este dispositivo."
-            : "Prendas guardadas en este dispositivo."}
-        </Text>
+      <View style={styles.hero}>
+        <View style={styles.identidad}>
+          <View style={styles.avatar}>
+            <Text style={styles.avatarTexto}>HS</Text>
+          </View>
+          <Text style={styles.heroTitulo}>Tu espacio HoodStore.</Text>
+          <Text style={styles.heroNota}>
+            TU ESTILO, PRENDAS FAVORITAS Y MUCHO MÁS.
+          </Text>
+        </View>
+      </View>
 
-        {productosFavoritos.length > 0 && (
-          <View style={styles.miniaturas}>
-            {productosFavoritos.slice(0, 3).map((producto) => (
-              <Pressable
-                key={producto.id}
-                onPress={() =>
-                  router.push({
-                    pathname: "/producto/[id]",
-                    params: { id: producto.id },
-                  })
-                }
-                accessibilityRole="button"
-                accessibilityLabel={`Ver ${producto.nombre}`}
+      <View style={styles.areaPrincipal}>
+        <View
+          style={[
+            styles.favoritosPanel,
+            {
+              backgroundColor: colores.superficie,
+              borderColor: colores.borde,
+              shadowColor: colores.sombra,
+            },
+          ]}
+        >
+          <View style={styles.favoritosCabecera}>
+            <View style={styles.favoritosTitulos}>
+              <Text style={[styles.etiquetaSeccion, { color: colores.azul }]}>
+                TU SELECCIÓN
+              </Text>
+              <Text style={[styles.favoritosTitulo, { color: colores.texto }]}>
+                Mis favoritos
+              </Text>
+              <Text
                 style={[
-                  styles.miniaturaContenedor,
+                  styles.favoritosDescripcion,
+                  { color: colores.textoSecundario },
+                ]}
+              >
+                {cargado
+                  ? `${cantidad} ${cantidad === 1 ? "prenda guardada" : "prendas guardadas"}`
+                  : "Cargando prendas guardadas..."}
+              </Text>
+            </View>
+            <View
+              style={[styles.contador, { backgroundColor: colores.azulSuave }]}
+            >
+              <Text style={[styles.contadorTexto, { color: colores.azul }]}>
+                {cargado ? cantidad : "…"}
+              </Text>
+            </View>
+          </View>
+
+          {productosFavoritos.length > 0 ? (
+            <View style={styles.miniaturas}>
+              {productosFavoritos.slice(0, 3).map((producto) => (
+                <Pressable
+                  key={producto.id}
+                  onPress={() =>
+                    router.push({
+                      pathname: "/producto/[id]",
+                      params: { id: producto.id },
+                    })
+                  }
+                  accessibilityRole="button"
+                  accessibilityLabel={`Ver ${producto.nombre}`}
+                  style={[
+                    styles.miniaturaMarco,
+                    { backgroundColor: colores.superficieElevada },
+                  ]}
+                >
+                  <Image
+                    source={producto.imagen}
+                    style={styles.miniatura}
+                    resizeMode="contain"
+                    accessibilityLabel={producto.nombre}
+                  />
+                </Pressable>
+              ))}
+            </View>
+          ) : (
+            <Text
+              style={[styles.sinFavoritos, { color: colores.textoSecundario }]}
+            >
+              Guarda las prendas que más te gusten y aparecerán aquí.
+            </Text>
+          )}
+
+          <Pressable
+            onPress={() => router.navigate("/(tabs)/favoritos")}
+            accessibilityRole="button"
+            accessibilityLabel="Ver mis favoritos"
+            style={({ pressed }) => [
+              styles.favoritosBoton,
+              { backgroundColor: oscuro ? colores.azul : "#17181D" },
+              pressed && styles.pulsado,
+            ]}
+          >
+            <Text style={styles.favoritosBotonTexto}>VER MIS FAVORITOS</Text>
+            <ChevronRight size={19} color="#FFFFFF" strokeWidth={2} />
+          </Pressable>
+        </View>
+
+        <Text
+          style={[styles.seccionNombre, { color: colores.textoSecundario }]}
+        >
+          TU CUENTA
+        </Text>
+        <View
+          style={[
+            styles.listaOpciones,
+            { backgroundColor: colores.superficie, borderColor: colores.borde },
+          ]}
+        >
+          {opcionesPendientes.map(({ titulo, Icono }, indice) => (
+            <View
+              key={titulo}
+              style={[
+                styles.filaOpcion,
+                indice < opcionesPendientes.length - 1 && {
+                  borderBottomWidth: StyleSheet.hairlineWidth,
+                  borderBottomColor: colores.borde,
+                },
+              ]}
+            >
+              <View
+                style={[
+                  styles.filaIcono,
                   { backgroundColor: colores.superficieElevada },
                 ]}
               >
-                <Image
-                  source={producto.imagen}
-                  style={styles.miniatura}
-                  resizeMode="contain"
+                <Icono
+                  size={19}
+                  strokeWidth={1.7}
+                  color={colores.textoSecundario}
                 />
-              </Pressable>
-            ))}
-          </View>
-        )}
+              </View>
+              <Text style={[styles.filaTitulo, { color: colores.texto }]}>
+                {titulo}
+              </Text>
+              <Text
+                style={[
+                  styles.filaPendiente,
+                  { color: colores.textoSecundario },
+                ]}
+              >
+                Próximamente
+              </Text>
+            </View>
+          ))}
+        </View>
 
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.navigate("/(tabs)/favoritos")}
-          style={({ pressed }) => [
-            styles.boton,
-            { backgroundColor: oscuro ? colores.azul : "#17181D" },
-            pressed && styles.botonPulsado,
+        <Text
+          style={[styles.seccionNombre, { color: colores.textoSecundario }]}
+        >
+          PERSONALIZACIÓN
+        </Text>
+        <View
+          style={[
+            styles.listaOpciones,
+            { backgroundColor: colores.superficie, borderColor: colores.borde },
           ]}
         >
-          <Text style={styles.botonTexto}>VER MIS FAVORITOS</Text>
-        </Pressable>
-      </View>
-      <View style={[styles.apariencia, { borderColor: colores.borde }]}>
-        <HoodThemeSelector />
+          <Pressable
+            onPress={() => setAjustesAbiertos((valor) => !valor)}
+            accessibilityRole="button"
+            accessibilityLabel="Ajustes de HoodStore"
+            accessibilityState={{ expanded: ajustesAbiertos }}
+            style={({ pressed }) => [
+              styles.filaOpcion,
+              pressed && styles.pulsado,
+            ]}
+          >
+            <View
+              style={[styles.filaIcono, { backgroundColor: colores.azulSuave }]}
+            >
+              <Settings size={19} strokeWidth={1.7} color={colores.azul} />
+            </View>
+            <View style={styles.opcionTextos}>
+              <Text style={[styles.filaTitulo, { color: colores.texto }]}>
+                Ajustes
+              </Text>
+              <Text
+                style={[
+                  styles.filaSubtitulo,
+                  { color: colores.textoSecundario },
+                ]}
+              >
+                Apariencia: {nombreTema}
+              </Text>
+            </View>
+            {ajustesAbiertos ? (
+              <ChevronUp size={19} color={colores.textoSecundario} />
+            ) : (
+              <ChevronDown size={19} color={colores.textoSecundario} />
+            )}
+          </Pressable>
+
+          {ajustesAbiertos && (
+            <View
+              style={[styles.ajustesPanel, { borderTopColor: colores.borde }]}
+            >
+              <Pressable
+                onPress={() => setAparienciaAbierta((valor) => !valor)}
+                accessibilityRole="button"
+                accessibilityLabel="Seleccionar apariencia"
+                accessibilityState={{ expanded: aparienciaAbierta }}
+                style={({ pressed }) => [
+                  styles.aparienciaFila,
+                  pressed && styles.pulsado,
+                ]}
+              >
+                <View style={styles.opcionTextos}>
+                  <Text
+                    style={[styles.aparienciaTitulo, { color: colores.texto }]}
+                  >
+                    Apariencia
+                  </Text>
+                  <Text
+                    style={[
+                      styles.filaSubtitulo,
+                      { color: colores.textoSecundario },
+                    ]}
+                  >
+                    {nombreTema}
+                  </Text>
+                </View>
+                {aparienciaAbierta ? (
+                  <ChevronUp size={19} color={colores.azul} />
+                ) : (
+                  <ChevronDown size={19} color={colores.azul} />
+                )}
+              </Pressable>
+              {aparienciaAbierta && <HoodThemeSelector />}
+            </View>
+          )}
+        </View>
+
+        <Text style={[styles.notaFinal, { color: colores.textoSecundario }]}>
+          Las compras, las direcciones y la cuenta personal estarán disponibles
+          en futuras versiones de HoodStore.
+        </Text>
       </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  pagina: { flex: 1, backgroundColor: "#FAFAF8" },
-  contenido: { paddingHorizontal: 18, paddingTop: 17, paddingBottom: 45 },
-  apariencia: {
-    borderRadius: 16,
-    borderWidth: 1,
-    marginTop: 18,
-    overflow: "hidden",
+  pagina: { flex: 1 },
+  contenido: { paddingBottom: 42 },
+  hero: {
+    backgroundColor: "#191A20",
+    paddingHorizontal: 21,
+    paddingTop: 16,
+    paddingBottom: 52,
+    borderBottomLeftRadius: 25,
+    borderBottomRightRadius: 25,
   },
-  titulo: {
-    marginTop: 8,
-    color: "#17181D",
-    fontSize: 31,
+  heroSuperior: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  heroEtiqueta: {
+    fontSize: 10,
+    fontWeight: "800",
+    color: "#B4BCFF",
+    letterSpacing: 1.5,
+  },
+  identidad: { alignItems: "center", paddingTop: 4 },
+  avatar: {
+    width: 71,
+    height: 71,
+    borderRadius: 36,
+    backgroundColor: "#5666E9",
+    borderWidth: 3,
+    borderColor: "#727FF6",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  avatarTexto: {
+    color: "#FFFFFF",
+    fontSize: 24,
     fontWeight: "900",
     letterSpacing: -1,
   },
-  panel: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 16,
-    padding: 22,
-    marginTop: 28,
-    borderWidth: 1,
-    borderColor: "#E9E9EE",
-  },
-  panelTitulo: {
-    color: "#17181D",
+  heroTitulo: {
+    color: "#FFFFFF",
+    fontSize: 24,
     fontWeight: "900",
-    letterSpacing: 1,
-    fontSize: 11,
+    letterSpacing: -0.7,
+    marginTop: 12,
+    textAlign: "center",
   },
-  numero: { color: "#5666E9", fontWeight: "900", fontSize: 44, marginTop: 8 },
-  panelDescripcion: { fontSize: 13, color: "#757680", marginTop: 2 },
-  miniaturas: { flexDirection: "row", gap: 10, marginTop: 17 },
-  miniaturaContenedor: {
-    width: 78,
-    height: 78,
-    borderRadius: 10,
-    backgroundColor: "#F3F3F5",
+  heroDescripcion: {
+    color: "#C8CAD4",
+    fontSize: 12,
+    lineHeight: 18,
+    marginTop: 5,
+    textAlign: "center",
+  },
+  heroNota: {
+    color: "#9FA7FF",
+    fontSize: 8,
+    fontWeight: "800",
+    letterSpacing: 1.2,
+    marginTop: 14,
+  },
+  areaPrincipal: { paddingHorizontal: 18 },
+  favoritosPanel: {
+    borderRadius: 18,
+    borderWidth: 1,
+    marginTop: -28,
+    padding: 19,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  favoritosCabecera: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+    gap: 12,
+  },
+  favoritosTitulos: { flex: 1 },
+  etiquetaSeccion: {
+    fontSize: 9,
+    fontWeight: "900",
+    letterSpacing: 1.4,
+  },
+  favoritosTitulo: {
+    fontSize: 22,
+    fontWeight: "900",
+    letterSpacing: -0.5,
+    marginTop: 7,
+  },
+  favoritosDescripcion: { fontSize: 12, marginTop: 5 },
+  contador: {
+    minWidth: 45,
+    height: 45,
+    paddingHorizontal: 10,
+    borderRadius: 13,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  contadorTexto: { fontSize: 24, fontWeight: "900" },
+  miniaturas: { flexDirection: "row", gap: 10, marginTop: 19 },
+  miniaturaMarco: {
+    width: 72,
+    height: 72,
+    borderRadius: 11,
     overflow: "hidden",
   },
   miniatura: { width: "100%", height: "100%" },
-  boton: {
+  sinFavoritos: { fontSize: 12, lineHeight: 19, marginTop: 16 },
+  favoritosBoton: {
+    marginTop: 18,
+    borderRadius: 12,
+    minHeight: 47,
+    flexDirection: "row",
     alignItems: "center",
-    marginTop: 20,
-    paddingVertical: 13,
-    backgroundColor: "#17181D",
-    borderRadius: 10,
+    justifyContent: "center",
+    gap: 9,
   },
-  botonPulsado: { opacity: 0.8 },
-  botonTexto: {
+  favoritosBotonTexto: {
     color: "#FFFFFF",
     fontWeight: "900",
-    letterSpacing: 0.6,
     fontSize: 11,
+    letterSpacing: 0.6,
   },
+  seccionNombre: {
+    fontSize: 10,
+    fontWeight: "900",
+    letterSpacing: 1.4,
+    marginTop: 30,
+    marginBottom: 10,
+    marginLeft: 4,
+  },
+  listaOpciones: {
+    borderRadius: 17,
+    borderWidth: 1,
+    overflow: "hidden",
+  },
+  filaOpcion: {
+    minHeight: 63,
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 15,
+    paddingVertical: 11,
+    gap: 12,
+  },
+  filaIcono: {
+    width: 38,
+    height: 38,
+    borderRadius: 11,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  filaTitulo: { flex: 1, fontSize: 13, fontWeight: "700" },
+  filaPendiente: { fontSize: 9, fontWeight: "600" },
+  opcionTextos: { flex: 1 },
+  filaSubtitulo: { fontSize: 11, marginTop: 4 },
+  ajustesPanel: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: 16,
+    paddingBottom: 14,
+  },
+  aparienciaFila: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingTop: 16,
+    paddingBottom: 9,
+  },
+  aparienciaTitulo: { fontSize: 14, fontWeight: "700" },
+  notaFinal: {
+    fontSize: 11,
+    lineHeight: 18,
+    marginTop: 24,
+    marginHorizontal: 5,
+  },
+  pulsado: { opacity: 0.72 },
 });

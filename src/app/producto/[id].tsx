@@ -96,10 +96,10 @@ export default function DetalleProducto() {
       : null;
 
     Alert.alert(
-      "Producto agregado",
+      "Producto añadido",
       `${producto.nombre}${
         tallaVisible ? ` - Talla ${tallaVisible}` : ""
-      } se agregó al carrito correctamente.`,
+      } se agregó correctamente a la bolsa.`,
     );
   };
 
@@ -363,7 +363,7 @@ export default function DetalleProducto() {
           accessibilityRole="button"
           accessibilityLabel="Agregar al carrito"
         >
-          <Text style={styles.botonTexto}>Agregar al carrito</Text>
+          <Text style={styles.botonTexto}>Agregar a mi bolsa</Text>
         </Pressable>
       </View>
     </SafeAreaView>
