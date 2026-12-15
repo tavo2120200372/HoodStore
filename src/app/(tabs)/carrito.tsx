@@ -27,11 +27,9 @@ export default function CarritoScreen() {
       edges={[]}
     >
       <View style={styles.encabezado}>
-        <Text style={[styles.titulo, { color: colores.texto }]}>
-          Mi carrito
-        </Text>
+        <Text style={[styles.titulo, { color: colores.texto }]}>Mi bolsa</Text>
         <Text style={[styles.subtitulo, { color: colores.textoSecundario }]}>
-          {cantidadTotal} artículos en tu carrito
+          {cantidadTotal} artículos en tu bolsa
         </Text>
       </View>
 
@@ -43,7 +41,7 @@ export default function CarritoScreen() {
         ListEmptyComponent={
           <View style={styles.vacio}>
             <Text style={[styles.textoVacio, { color: colores.texto }]}>
-              Tu carrito está vacío
+              Tu bolsa está vacía
             </Text>
             <Text
               style={[
