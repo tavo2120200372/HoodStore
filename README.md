@@ -65,7 +65,7 @@ This project is part of my software development portfolio and demonstrates my pr
 ### Shopping Bag & User Profile
 
 <p align="center">
-  <img src="docs/screenshots/bag.jpeg" width="220" alt="Shopping Bag" />
+  <img src="docs/screenshots/Bag.jpeg" width="220" alt="Shopping Bag" />
   <img src="docs/screenshots/Profile.jpeg" width="220" alt="User Profile" />
 </p>
 
