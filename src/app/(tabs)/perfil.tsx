@@ -12,6 +12,7 @@ import {
 } from "lucide-react-native";
 import { useState } from "react";
 import {
+  ActivityIndicator,
   Image,
   Pressable,
   ScrollView,
@@ -20,8 +21,11 @@ import {
   View,
 } from "react-native";
 import HoodThemeSelector from "../../components/HoodThemeSelector";
+import { useAuth } from "../../context/AuthContext";
 import { useFavoritos } from "../../context/FavoritosContext";
+import { useHideTabBarOnScroll } from "../../context/TabBarScrollContext";
 import { useTema } from "../../context/ThemeContext";
+import { supabase } from "../../lib/supabase";
 
 const opcionesPendientes = [
   { titulo: "Mis pedidos", Icono: Package },
@@ -32,8 +36,12 @@ const opcionesPendientes = [
 ];
 
 export default function PerfilScreen() {
+  const { scrollProps } = useHideTabBarOnScroll();
   const { productosFavoritos, cargado } = useFavoritos();
   const { colores, oscuro, modo } = useTema();
+  const { usuario, cargando } = useAuth();
+  const [saliendo, setSaliendo] = useState(false);
+  const [errorSalida, setErrorSalida] = useState("");
   const [ajustesAbiertos, setAjustesAbiertos] = useState(false);
   const [aparienciaAbierta, setAparienciaAbierta] = useState(false);
   const [anchoMiniaturas, setAnchoMiniaturas] = useState(0);
@@ -44,8 +52,26 @@ export default function PerfilScreen() {
   const nombreTema =
     modo === "claro" ? "Claro" : modo === "oscuro" ? "Oscuro" : "Automático";
 
+  async function cerrarSesion() {
+    if (!supabase || saliendo) return;
+    setErrorSalida("");
+    setSaliendo(true);
+    try {
+      const { error } = await supabase.auth.signOut({ scope: "local" });
+      if (error)
+        setErrorSalida(
+          "No se pudo confirmar el cierre en el servidor. Revisa tu conexión.",
+        );
+    } catch {
+      setErrorSalida("No se pudo cerrar la sesión. Vuelve a intentarlo.");
+    } finally {
+      setSaliendo(false);
+    }
+  }
+
   return (
     <ScrollView
+      {...scrollProps}
       style={[styles.pagina, { backgroundColor: colores.fondo }]}
       contentContainerStyle={styles.contenido}
       showsVerticalScrollIndicator={false}
@@ -53,12 +79,63 @@ export default function PerfilScreen() {
       <View style={styles.hero}>
         <View style={styles.identidad}>
           <View style={styles.avatar}>
-            <Text style={styles.avatarTexto}>HS</Text>
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              style={styles.avatarTexto}
+            >
+              {usuario?.iniciales ?? "HS"}
+            </Text>
           </View>
-          <Text style={styles.heroTitulo}>Tu espacio HoodStore.</Text>
-          <Text style={styles.heroNota}>
-            TU ESTILO, PRENDAS FAVORITAS Y MUCHO MÁS.
-          </Text>
+          {cargando ? (
+            <ActivityIndicator
+              style={styles.espera}
+              color="#FFFFFF"
+              accessibilityLabel="Recuperando sesión"
+            />
+          ) : usuario ? (
+            <>
+              <Text style={styles.heroTitulo} numberOfLines={2}>
+                {usuario.nombre}
+              </Text>
+              <Text selectable style={styles.heroDescripcion}>
+                {usuario.correo}
+              </Text>
+            </>
+          ) : (
+            <>
+              <Text style={styles.heroTitulo}>Tu espacio HoodStore.</Text>
+              <View style={styles.accionesAcceso}>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => router.push("/acceso")}
+                  style={({ pressed }) => [
+                    styles.accionAcceso,
+                    styles.entrar,
+                    pressed && styles.pulsado,
+                  ]}
+                >
+                  <Text style={styles.textoAcceso}>Iniciar sesión</Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() =>
+                    router.push({
+                      pathname: "/acceso",
+                      params: { modo: "registro" },
+                    })
+                  }
+                  style={({ pressed }) => [
+                    styles.accionAcceso,
+                    styles.registro,
+                    pressed && styles.pulsado,
+                  ]}
+                >
+                  <Text style={styles.textoAcceso}>Crear cuenta</Text>
+                </Pressable>
+              </View>
+            </>
+          )}
         </View>
       </View>
 
@@ -170,55 +247,61 @@ export default function PerfilScreen() {
           </Pressable>
         </View>
 
-        <Text
-          style={[styles.seccionNombre, { color: colores.textoSecundario }]}
-        >
-          TU CUENTA
-        </Text>
-        <View
-          style={[
-            styles.listaOpciones,
-            { backgroundColor: colores.superficie, borderColor: colores.borde },
-          ]}
-        >
-          {opcionesPendientes.map(({ titulo, Icono }, indice) => (
+        {usuario && (
+          <>
+            <Text
+              style={[styles.seccionNombre, { color: colores.textoSecundario }]}
+            >
+              TU CUENTA
+            </Text>
             <View
-              key={titulo}
               style={[
-                styles.filaOpcion,
-                indice < opcionesPendientes.length - 1 && {
-                  borderBottomWidth: StyleSheet.hairlineWidth,
-                  borderBottomColor: colores.borde,
+                styles.listaOpciones,
+                {
+                  backgroundColor: colores.superficie,
+                  borderColor: colores.borde,
                 },
               ]}
             >
-              <View
-                style={[
-                  styles.filaIcono,
-                  { backgroundColor: colores.superficieElevada },
-                ]}
-              >
-                <Icono
-                  size={19}
-                  strokeWidth={1.7}
-                  color={colores.textoSecundario}
-                />
-              </View>
-              <Text style={[styles.filaTitulo, { color: colores.texto }]}>
-                {titulo}
-              </Text>
-              <Text
-                style={[
-                  styles.filaPendiente,
-                  { color: colores.textoSecundario },
-                ]}
-              >
-                Próximamente
-              </Text>
+              {opcionesPendientes.map(({ titulo, Icono }, indice) => (
+                <View
+                  key={titulo}
+                  style={[
+                    styles.filaOpcion,
+                    indice < opcionesPendientes.length - 1 && {
+                      borderBottomWidth: StyleSheet.hairlineWidth,
+                      borderBottomColor: colores.borde,
+                    },
+                  ]}
+                >
+                  <View
+                    style={[
+                      styles.filaIcono,
+                      { backgroundColor: colores.superficieElevada },
+                    ]}
+                  >
+                    <Icono
+                      size={19}
+                      strokeWidth={1.7}
+                      color={colores.textoSecundario}
+                    />
+                  </View>
+                  <Text style={[styles.filaTitulo, { color: colores.texto }]}>
+                    {titulo}
+                  </Text>
+                  <Text
+                    style={[
+                      styles.filaPendiente,
+                      { color: colores.textoSecundario },
+                    ]}
+                  >
+                    Próximamente
+                  </Text>
+                </View>
+              ))}
             </View>
-          ))}
-        </View>
-
+          </>
+        )}
         <Text
           style={[styles.seccionNombre, { color: colores.textoSecundario }]}
         >
@@ -305,9 +388,37 @@ export default function PerfilScreen() {
           )}
         </View>
 
+        {usuario && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ disabled: saliendo, busy: saliendo }}
+            disabled={saliendo}
+            onPress={cerrarSesion}
+            style={({ pressed }) => [
+              styles.salir,
+              {
+                borderColor: colores.borde,
+                backgroundColor: colores.superficie,
+              },
+              pressed && styles.pulsado,
+            ]}
+          >
+            <Text style={[styles.textoAcceso, { color: colores.texto }]}>
+              {saliendo ? "Cerrando sesión…" : "Cerrar sesión"}
+            </Text>
+          </Pressable>
+        )}
+        {!!errorSalida && (
+          <Text
+            accessibilityRole="alert"
+            style={[styles.notaFinal, { color: colores.texto }]}
+          >
+            {errorSalida}
+          </Text>
+        )}
         <Text style={[styles.notaFinal, { color: colores.textoSecundario }]}>
-          Las compras, las direcciones y la cuenta personal estarán disponibles
-          en futuras versiones de HoodStore.
+          Tus favoritos y tu bolsa se mantienen en este dispositivo al cambiar
+          de cuenta.
         </Text>
       </View>
     </ScrollView>
@@ -325,16 +436,41 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 25,
     borderBottomRightRadius: 25,
   },
-  heroSuperior: {
+  espera: { marginVertical: 22 },
+  accionesAcceso: {
     flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexWrap: "wrap",
+    width: "100%",
+    maxWidth: 420,
+    marginTop: 18,
+    gap: 10,
   },
-  heroEtiqueta: {
-    fontSize: 10,
+  accionAcceso: {
+    flexGrow: 1,
+    flexBasis: 122,
+    paddingHorizontal: 9,
+    paddingVertical: 13,
+    minHeight: 47,
+    borderRadius: 13,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  entrar: { backgroundColor: "#4E5EDC" },
+  registro: { borderWidth: 1, borderColor: "#777C90" },
+  textoAcceso: {
+    fontSize: 14,
     fontWeight: "800",
-    color: "#B4BCFF",
-    letterSpacing: 1.5,
+    color: "#FFFFFF",
+    textAlign: "center",
+  },
+  salir: {
+    marginTop: 24,
+    borderWidth: 1,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 15,
+    minHeight: 48,
   },
   identidad: { alignItems: "center", paddingTop: 4 },
   avatar: {
@@ -367,13 +503,6 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     marginTop: 5,
     textAlign: "center",
-  },
-  heroNota: {
-    color: "#9FA7FF",
-    fontSize: 8,
-    fontWeight: "800",
-    letterSpacing: 1.2,
-    marginTop: 14,
   },
   areaPrincipal: { paddingHorizontal: 18 },
   favoritosPanel: {

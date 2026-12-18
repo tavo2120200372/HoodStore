@@ -14,6 +14,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import ProductoCard from "../../components/ProductoCard";
+import { useHideTabBarOnScroll } from "../../context/TabBarScrollContext";
 import { useTema } from "../../context/ThemeContext";
 import { categorias, productos } from "../../data/productos";
 
@@ -59,6 +60,7 @@ const coincidePrecio = (precio: number, rango: RangoPrecio) => {
 };
 
 export default function CatalogoScreen() {
+  const { scrollProps } = useHideTabBarOnScroll();
   const { colores, oscuro } = useTema();
   const { categoria, etiqueta } = useLocalSearchParams<{
     categoria?: string;
@@ -343,6 +345,7 @@ export default function CatalogoScreen() {
       </View>
 
       <FlatList
+        {...scrollProps}
         data={resultados}
         numColumns={2}
         keyExtractor={(item) => item.id}

@@ -1,157 +1,273 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
+import { ArrowLeft, Heart, ShoppingBag } from "lucide-react-native";
+import { useEffect, useMemo, useState } from "react";
 import {
-  Alert,
   Image,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
 import { useCarrito } from "../../context/CarritoContext";
 import { useTema } from "../../context/ThemeContext";
 import { productos } from "../../data/productos";
 
-const obtenerTallaVisual = (talla: string) => {
-  const [principal, secundaria] = talla.split("|");
+function separarTalla(talla: string) {
+  const [principal, ...resto] = talla.split("|");
 
   return {
     principal: principal.trim(),
-    secundaria: secundaria?.trim() || null,
+    secundaria: resto.join(" | ").trim(),
   };
-};
+}
 
-export default function DetalleProducto() {
-  const { colores, oscuro } = useTema();
-  const { id } = useLocalSearchParams<{ id: string }>();
+function esTallaUnica(talla: string) {
+  return /^(unitalla|talla única|talla unica|única|unica|one size|os)$/i.test(
+    talla.trim(),
+  );
+}
 
-  const [tallaSeleccionada, setTallaSeleccionada] = useState<string | null>(
-    null,
+function esProductoGorra(nombre: string) {
+  return /\b(gorra|gorras|cap|snapback|trucker)\b/i.test(nombre);
+}
+
+function obtenerTallasDisponibles(
+  categoria: string,
+  nombre: string,
+  tallas: string[] = [],
+) {
+  const esAccesorio = categoria.toLowerCase().includes("accesor");
+
+  if (!esAccesorio) {
+    return tallas;
+  }
+
+  if (!esProductoGorra(nombre)) {
+    return ["Unitalla"];
+  }
+
+  const tallasGorra = tallas.filter((talla) =>
+    /^(S\/M|M\/L|L\/XL|Unitalla)$/i.test(talla.trim()),
   );
 
-  const [anchoDisponibleTallas, setAnchoDisponibleTallas] = useState(0);
+  return tallasGorra.length > 0 ? tallasGorra : ["Unitalla"];
+}
 
-  const separacionTallas = 5;
-  const anchoBotonTalla =
-    anchoDisponibleTallas > 0
-      ? (anchoDisponibleTallas - separacionTallas * 5) / 6
-      : 48;
-
+export default function DetalleProductoScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
   const { agregarProducto } = useCarrito();
+  const { colores, oscuro } = useTema();
+  const insets = useSafeAreaInsets();
+  const { width: anchoPantalla } = useWindowDimensions();
 
-  const producto = productos.find((item) => item.id === id);
+  const producto = useMemo(
+    () => productos.find((item) => item.id === String(id)),
+    [id],
+  );
+
+  const [tallaSeleccionada, setTallaSeleccionada] = useState<string | null>(
+    producto?.tallas?.[0] ?? null,
+  );
 
   useEffect(() => {
-    setTallaSeleccionada(null);
-  }, [id]);
-
-  const volver = () => {
-    if (router.canGoBack()) {
-      router.back();
-    } else {
-      router.replace("/(tabs)");
-    }
-  };
+    setTallaSeleccionada(producto?.tallas?.[0] ?? null);
+  }, [producto?.id]);
 
   if (!producto) {
     return (
-      <SafeAreaView
-        style={[styles.container, { backgroundColor: colores.fondo }]}
-        edges={["top", "bottom"]}
-      >
-        <View style={styles.vacio}>
-          <Text style={[styles.titulo, { color: colores.texto }]}>
-            Producto no encontrado
-          </Text>
+      <View style={[styles.estadoVacio, { backgroundColor: colores.fondo }]}>
+        <Text style={[styles.estadoTitulo, { color: colores.texto }]}>
+          Producto no encontrado
+        </Text>
 
-          <Pressable onPress={volver} accessibilityRole="button">
-            <Text style={[styles.volver, { color: colores.texto }]}>
-              Volver al catálogo
-            </Text>
-          </Pressable>
-        </View>
-      </SafeAreaView>
+        <Pressable
+          onPress={() => router.back()}
+          accessibilityRole="button"
+          accessibilityLabel="Volver"
+          style={[styles.botonVolver, { backgroundColor: colores.azul }]}
+        >
+          <Text style={styles.botonVolverTexto}>Volver</Text>
+        </Pressable>
+      </View>
     );
   }
 
-  const manejarAgregarCarrito = () => {
-    if (producto.tallas?.length && !tallaSeleccionada) {
-      Alert.alert(
-        "Selecciona una talla",
-        "Debes elegir una talla antes de agregar este producto.",
-      );
-      return;
-    }
+  const esAccesorio = producto.categoria.toLowerCase().includes("accesor");
 
-    const tallaElegida = producto.tallas?.length
-      ? (tallaSeleccionada ?? undefined)
-      : undefined;
+  const esGorra = esAccesorio && esProductoGorra(producto.nombre);
 
-    agregarProducto(producto, tallaElegida);
+  const tallas = obtenerTallasDisponibles(
+    producto.categoria,
+    producto.nombre,
+    producto.tallas ?? [],
+  );
 
-    const tallaVisible = tallaElegida
-      ? obtenerTallaVisual(tallaElegida).principal
-      : null;
+  const mostrarSelector =
+    tallas.length > 0 && (!esAccesorio || (esGorra && tallas.length > 1));
 
-    Alert.alert(
-      "Producto añadido",
-      `${producto.nombre}${
-        tallaVisible ? ` - Talla ${tallaVisible}` : ""
-      } se agregó correctamente a la bolsa.`,
-    );
+  const tallaActual = tallas.includes(tallaSeleccionada ?? "")
+    ? tallaSeleccionada
+    : tallas[0];
+
+  const altoHero = Math.min(335, Math.max(265, anchoPantalla * 0.8));
+
+  const manejarAgregar = () => {
+    const tallaElegida = tallas.includes(tallaSeleccionada ?? "")
+      ? tallaSeleccionada
+      : tallas[0];
+
+    const productoParaCarrito = esAccesorio
+      ? { ...producto, tallas }
+      : producto;
+
+    agregarProducto(productoParaCarrito, tallaElegida ?? undefined);
   };
 
-  const mostrarGuiaTallas = () => {
-    Alert.alert(
-      "Guía de tallas",
-      "Próximamente podrás consultar las medidas correspondientes a cada talla.",
+  const botonesTalla = tallas.map((talla) => {
+    const { principal, secundaria } = separarTalla(talla);
+    const seleccionada = tallaActual === talla;
+
+    return (
+      <Pressable
+        key={talla}
+        onPress={() => setTallaSeleccionada(talla)}
+        accessibilityRole="button"
+        accessibilityLabel={`Seleccionar talla ${talla.replace("|", " ")}`}
+        accessibilityState={{ selected: seleccionada }}
+        style={({ pressed }) => [
+          styles.botonTalla,
+          secundaria ? styles.botonTallaDoble : styles.botonTallaSimple,
+          {
+            backgroundColor: seleccionada ? colores.azul : colores.superficie,
+            borderColor: seleccionada ? colores.azul : colores.borde,
+          },
+          pressed && styles.presionado,
+        ]}
+      >
+        <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.75}
+          style={[
+            secundaria ? styles.tallaPrincipal : styles.tallaSimple,
+            {
+              color: seleccionada ? "#FFFFFF" : colores.texto,
+            },
+          ]}
+        >
+          {principal}
+        </Text>
+
+        {secundaria ? (
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.75}
+            style={[
+              styles.tallaSecundaria,
+              {
+                color: seleccionada ? "#FFFFFF" : colores.textoSecundario,
+              },
+            ]}
+          >
+            {secundaria}
+          </Text>
+        ) : null}
+      </Pressable>
     );
-  };
+  });
 
   return (
-    <SafeAreaView
-      style={[styles.container, { backgroundColor: colores.fondo }]}
-      edges={["top", "bottom"]}
-    >
-      <View style={[styles.header, { backgroundColor: colores.fondo }]}>
-        <Pressable
-          onPress={volver}
-          accessibilityRole="button"
-          accessibilityLabel="Volver"
-        >
-          <Text style={[styles.volver, { color: colores.texto }]}>Volver</Text>
-        </Pressable>
-      </View>
-
+    <View style={[styles.pagina, { backgroundColor: colores.fondo }]}>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.contenido}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{
+          paddingBottom: 150 + insets.bottom,
+        }}
       >
+        <View style={styles.header}>
+          <Pressable
+            onPress={() => router.back()}
+            accessibilityRole="button"
+            accessibilityLabel="Volver"
+            style={({ pressed }) => [
+              styles.botonHeader,
+              {
+                backgroundColor: colores.superficieElevada,
+              },
+              pressed && styles.presionado,
+            ]}
+          >
+            <ArrowLeft size={20} color={colores.texto} />
+          </Pressable>
+
+          <Text style={[styles.headerTitulo, { color: colores.texto }]}>
+            Producto
+          </Text>
+
+          <View
+            style={[
+              styles.botonHeader,
+              {
+                backgroundColor: colores.superficieElevada,
+              },
+            ]}
+          >
+            <Heart size={20} color={colores.texto} />
+          </View>
+        </View>
+
         <View
-          style={[styles.contenedorImagen, { backgroundColor: producto.color }]}
+          style={[
+            styles.hero,
+            {
+              height: altoHero,
+              backgroundColor: oscuro ? "#191A20" : "#F1F1F3",
+            },
+          ]}
         >
+          {producto.etiqueta ? (
+            <View
+              style={[
+                styles.etiqueta,
+                {
+                  backgroundColor: colores.superficie,
+                },
+              ]}
+            >
+              <Text style={[styles.etiquetaTexto, { color: colores.texto }]}>
+                {producto.etiqueta}
+              </Text>
+            </View>
+          ) : null}
+
           <Image
             source={producto.imagen}
             style={styles.imagen}
-            resizeMode="cover"
+            resizeMode="contain"
             accessibilityLabel={producto.nombre}
           />
-
-          {producto.etiqueta && (
-            <View style={styles.etiqueta}>
-              <Text style={styles.etiquetaTexto}>{producto.etiqueta}</Text>
-            </View>
-          )}
         </View>
 
-        <View style={styles.informacion}>
+        <View
+          style={[
+            styles.panel,
+            {
+              backgroundColor: colores.superficie,
+              borderColor: colores.borde,
+            },
+          ]}
+        >
           <Text style={[styles.marca, { color: colores.azul }]}>
             {producto.marca}
           </Text>
 
-          <Text style={[styles.titulo, { color: colores.texto }]}>
+          <Text style={[styles.nombre, { color: colores.texto }]}>
             {producto.nombre}
           </Text>
 
@@ -159,193 +275,81 @@ export default function DetalleProducto() {
             {producto.categoria}
           </Text>
 
-          {producto.tallas && producto.tallas.length > 0 && (
+          {tallas.length > 0 && (
             <View style={styles.seccionTallas}>
-              <Text style={[styles.tituloTallas, { color: colores.texto }]}>
-                Selecciona Talla
+              <Text style={[styles.tituloSeccion, { color: colores.texto }]}>
+                {mostrarSelector ? "Selecciona talla" : "Talla"}
               </Text>
 
-              <ScrollView
-                horizontal
-                nestedScrollEnabled
-                scrollEnabled={producto.tallas.length > 6}
-                showsHorizontalScrollIndicator={false}
-                style={styles.desplazamientoTallas}
-                contentContainerStyle={styles.listaTallas}
-                onLayout={(event) => {
-                  const ancho = event.nativeEvent.layout.width;
-                  setAnchoDisponibleTallas(ancho);
-                }}
-              >
-                {producto.tallas.map((talla) => {
-                  const seleccionada = tallaSeleccionada === talla;
-                  const { principal, secundaria } = obtenerTallaVisual(talla);
-
-                  return (
-                    <Pressable
-                      key={talla}
-                      onPress={() => setTallaSeleccionada(talla)}
-                      style={[
-                        styles.botonTalla,
-                        {
-                          width: anchoBotonTalla,
-                          backgroundColor: colores.superficie,
-                          borderColor: colores.borde,
-                        },
-                        seleccionada && [
-                          styles.botonTallaActiva,
-                          {
-                            backgroundColor: colores.azulSuave,
-                            borderColor: colores.azul,
-                          },
-                        ],
-                      ]}
-                      accessibilityRole="button"
-                      accessibilityLabel={`Seleccionar talla ${principal}${
-                        secundaria ? `, ${secundaria}` : ""
-                      }`}
-                      accessibilityState={{ selected: seleccionada }}
-                    >
-                      <Text
-                        style={[
-                          styles.textoTallaPrincipal,
-                          { color: colores.texto },
-                        ]}
-                        numberOfLines={1}
-                        adjustsFontSizeToFit
-                        minimumFontScale={0.7}
-                      >
-                        {principal}
-                      </Text>
-
-                      {secundaria && (
-                        <Text
-                          style={[
-                            styles.textoTallaSecundario,
-                            { color: colores.textoSecundario },
-                          ]}
-                          numberOfLines={1}
-                          adjustsFontSizeToFit
-                          minimumFontScale={0.75}
-                        >
-                          {secundaria}
-                        </Text>
-                      )}
-                    </Pressable>
-                  );
-                })}
-              </ScrollView>
-
-              <View style={styles.filaGuiaTallas}>
-                <Pressable
-                  onPress={mostrarGuiaTallas}
-                  accessibilityRole="button"
-                >
-                  <Text
-                    style={[styles.guiaTallasTexto, { color: colores.azul }]}
+              {mostrarSelector ? (
+                tallas.length > 6 ? (
+                  <ScrollView
+                    horizontal
+                    nestedScrollEnabled
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={styles.tallasEnFila}
                   >
-                    Guía de tallas
-                  </Text>
-                </Pressable>
-
-                <Text
+                    {botonesTalla}
+                  </ScrollView>
+                ) : (
+                  <View style={[styles.tallasEnFila, styles.tallasConSalto]}>
+                    {botonesTalla}
+                  </View>
+                )
+              ) : (
+                <View
                   style={[
-                    styles.recomendacionTalla,
-                    { color: colores.textoSecundario },
+                    styles.unitallaContenedor,
+                    {
+                      backgroundColor: colores.azulSuave,
+                      borderColor: colores.azul,
+                    },
                   ]}
                 >
-                  Consulta las medidas antes de elegir
-                </Text>
-              </View>
+                  <Text style={[styles.unitallaTexto, { color: colores.azul }]}>
+                    {tallas[0]}
+                  </Text>
+                </View>
+              )}
             </View>
           )}
 
-          <View
-            style={[styles.separador, { backgroundColor: colores.borde }]}
-          />
+          <View style={styles.seccionDescripcion}>
+            <Text style={[styles.tituloSeccion, { color: colores.texto }]}>
+              Acerca del producto
+            </Text>
 
-          <Text style={[styles.seccionTitulo, { color: colores.texto }]}>
-            Acerca del producto
-          </Text>
-
-          <Text
-            style={[styles.descripcion, { color: colores.textoSecundario }]}
-          >
-            {producto.descripcion}
-          </Text>
-
-          <View style={[styles.detalles, { borderTopColor: colores.borde }]}>
-            <View
-              style={[styles.detalleFila, { borderBottomColor: colores.borde }]}
+            <Text
+              style={[styles.descripcion, { color: colores.textoSecundario }]}
             >
-              <Text
-                style={[
-                  styles.detalleLabel,
-                  { color: colores.textoSecundario },
-                ]}
-              >
-                Marca
-              </Text>
-
-              <Text style={[styles.detalleValor, { color: colores.texto }]}>
-                {producto.marca}
-              </Text>
-            </View>
-
-            <View
-              style={[styles.detalleFila, { borderBottomColor: colores.borde }]}
-            >
-              <Text
-                style={[
-                  styles.detalleLabel,
-                  { color: colores.textoSecundario },
-                ]}
-              >
-                Categoría
-              </Text>
-
-              <Text style={[styles.detalleValor, { color: colores.texto }]}>
-                {producto.categoria}
-              </Text>
-            </View>
-
-            <View
-              style={[styles.detalleFila, { borderBottomColor: colores.borde }]}
-            >
-              <Text
-                style={[
-                  styles.detalleLabel,
-                  { color: colores.textoSecundario },
-                ]}
-              >
-                Referencia
-              </Text>
-
-              <Text style={[styles.detalleValor, { color: colores.texto }]}>
-                MS-{producto.id}
-              </Text>
-            </View>
+              {producto.descripcion}
+            </Text>
           </View>
         </View>
       </ScrollView>
 
       <View
         style={[
-          styles.barraCompra,
+          styles.barraInferior,
           {
             backgroundColor: colores.superficie,
             borderTopColor: colores.borde,
+            paddingBottom: Math.max(12, insets.bottom),
           },
         ]}
       >
-        <View style={styles.precioContenedor}>
+        <View style={styles.precioBloque}>
           <Text
             style={[styles.precioLabel, { color: colores.textoSecundario }]}
           >
             PRECIO
           </Text>
 
-          <Text style={[styles.precio, { color: colores.texto }]}>
+          <Text
+            style={[styles.precio, { color: colores.texto }]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+          >
             ${producto.precio.toLocaleString("es-MX")}
           </Text>
 
@@ -355,56 +359,66 @@ export default function DetalleProducto() {
         </View>
 
         <Pressable
-          style={[
-            styles.botonComprar,
-            { backgroundColor: oscuro ? "#5666E9" : "#17181D" },
-          ]}
-          onPress={manejarAgregarCarrito}
+          onPress={manejarAgregar}
           accessibilityRole="button"
-          accessibilityLabel="Agregar al carrito"
+          accessibilityLabel="Agregar a mi bolsa"
+          style={({ pressed }) => [
+            styles.botonAgregar,
+            {
+              backgroundColor: oscuro ? colores.azul : "#11131A",
+            },
+            pressed && styles.presionado,
+          ]}
         >
-          <Text style={styles.botonTexto}>Agregar a mi bolsa</Text>
+          <ShoppingBag size={18} color="#FFFFFF" />
+
+          <Text
+            style={styles.botonAgregarTexto}
+            numberOfLines={2}
+            adjustsFontSizeToFit
+          >
+            Agregar a mi bolsa
+          </Text>
         </Pressable>
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  pagina: {
     flex: 1,
-    backgroundColor: "#FAFAF8",
   },
 
   header: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
-    paddingHorizontal: 20,
-    paddingVertical: 18,
+    justifyContent: "space-between",
+    paddingHorizontal: 18,
+    paddingTop: 14,
+    paddingBottom: 12,
   },
 
-  volver: {
-    fontSize: 15,
-    fontWeight: "700",
-    color: "#17181D",
+  botonHeader: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    justifyContent: "center",
+    alignItems: "center",
   },
 
   headerTitulo: {
-    fontSize: 10,
+    fontSize: 16,
     fontWeight: "800",
-    letterSpacing: 1,
-    color: "#777982",
   },
 
-  contenido: {
-    paddingBottom: 35,
-  },
-
-  contenedorImagen: {
-    width: "100%",
-    aspectRatio: 1,
-    position: "relative",
+  hero: {
+    marginHorizontal: 18,
+    padding: 16,
+    borderRadius: 22,
+    overflow: "hidden",
+    justifyContent: "center",
+    alignItems: "center",
   },
 
   imagen: {
@@ -414,223 +428,216 @@ const styles = StyleSheet.create({
 
   etiqueta: {
     position: "absolute",
-    top: 20,
-    left: 20,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 5,
+    top: 14,
+    left: 14,
+    zIndex: 2,
     paddingHorizontal: 12,
     paddingVertical: 8,
+    borderRadius: 10,
   },
 
   etiquetaTexto: {
-    fontSize: 11,
-    fontWeight: "800",
-    letterSpacing: 1,
-    color: "#17181D",
+    fontSize: 10,
+    fontWeight: "900",
+    letterSpacing: 0.9,
   },
 
-  informacion: {
-    paddingHorizontal: 22,
-    paddingTop: 28,
+  panel: {
+    marginHorizontal: 18,
+    marginTop: 14,
+    paddingHorizontal: 18,
+    paddingTop: 22,
+    paddingBottom: 26,
+    borderWidth: 1,
+    borderRadius: 22,
   },
 
   marca: {
-    fontSize: 12,
-    fontWeight: "800",
-    color: "#5666E9",
-    letterSpacing: 1.5,
+    fontSize: 11,
+    fontWeight: "900",
+    letterSpacing: 1.8,
     textTransform: "uppercase",
   },
 
-  titulo: {
-    fontSize: 30,
+  nombre: {
+    marginTop: 9,
+    fontSize: 26,
+    lineHeight: 32,
     fontWeight: "900",
-    color: "#17181D",
-    marginTop: 10,
-    letterSpacing: -0.8,
+    letterSpacing: -0.6,
   },
 
   categoria: {
+    marginTop: 7,
     fontSize: 14,
-    color: "#85868D",
-    marginTop: 10,
   },
 
   seccionTallas: {
-    marginTop: 25,
+    marginTop: 24,
   },
 
-  tituloTallas: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: "#17181D",
-    marginBottom: 12,
-  },
-
-  desplazamientoTallas: {
-    width: "100%",
-  },
-
-  listaTallas: {
-    flexDirection: "row",
-    gap: 5,
-    paddingVertical: 3,
-  },
-
-  botonTalla: {
-    height: 54,
-    paddingHorizontal: 1,
-    borderWidth: 1.5,
-    borderColor: "#C6C6C9",
-    borderRadius: 8,
-    backgroundColor: "#FFFFFF",
+  unitallaContenedor: {
+    alignSelf: "flex-start",
+    marginTop: 12,
+    minWidth: 76,
+    height: 40,
+    paddingHorizontal: 14,
+    borderRadius: 10,
+    borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
   },
 
-  botonTallaActiva: {
-    borderColor: "#3B82F6",
-    borderWidth: 2,
-    backgroundColor: "#F4F8FF",
+  unitallaTexto: {
+    fontSize: 13,
+    fontWeight: "700",
   },
 
-  textoTallaPrincipal: {
-    fontSize: 12,
-    fontWeight: "500",
-    color: "#17181D",
-    textAlign: "center",
+  tituloSeccion: {
+    fontSize: 15,
+    fontWeight: "800",
   },
 
-  textoTallaSecundario: {
-    fontSize: 11,
-    color: "#858585",
-    marginTop: 3,
-    textAlign: "center",
-  },
-
-  filaGuiaTallas: {
-    marginTop: 18,
+  tallasEnFila: {
     flexDirection: "row",
-    justifyContent: "space-between",
+    gap: 7,
+    alignItems: "center",
+    paddingTop: 12,
+    paddingBottom: 3,
+    paddingRight: 4,
+  },
+
+  tallasConSalto: {
+    flexWrap: "wrap",
+  },
+
+  botonTalla: {
+    borderWidth: 1.3,
+    borderRadius: 11,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 4,
+  },
+
+  botonTallaSimple: {
+    width: 49,
+    height: 47,
+  },
+
+  botonTallaDoble: {
+    width: 66,
+    height: 57,
+  },
+
+  tallaSimple: {
+    fontSize: 14,
+    fontWeight: "800",
+    textAlign: "center",
+  },
+
+  tallaPrincipal: {
+    fontSize: 11,
+    lineHeight: 15,
+    fontWeight: "800",
+    textAlign: "center",
+  },
+
+  tallaSecundaria: {
+    fontSize: 10,
+    lineHeight: 14,
+    fontWeight: "600",
+    textAlign: "center",
+  },
+
+  seccionDescripcion: {
+    marginTop: 26,
+  },
+
+  descripcion: {
+    marginTop: 10,
+    fontSize: 14,
+    lineHeight: 22,
+  },
+
+  barraInferior: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderTopWidth: 1,
+    paddingHorizontal: 18,
+    paddingTop: 12,
+    flexDirection: "row",
     alignItems: "center",
     gap: 12,
   },
 
-  guiaTallasTexto: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: "#3B82F6",
-  },
-
-  recomendacionTalla: {
-    flex: 1,
-    textAlign: "right",
-    fontSize: 12,
-    color: "#777982",
-  },
-
-  separador: {
-    height: 1,
-    backgroundColor: "#E5E5E8",
-    marginVertical: 28,
-  },
-
-  seccionTitulo: {
-    fontSize: 19,
-    fontWeight: "800",
-    color: "#17181D",
-  },
-
-  descripcion: {
-    fontSize: 15,
-    lineHeight: 25,
-    color: "#666872",
-    marginTop: 12,
-  },
-
-  detalles: {
-    marginTop: 30,
-    borderTopWidth: 1,
-    borderTopColor: "#E5E5E8",
-  },
-
-  detalleFila: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingVertical: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: "#E5E5E8",
-  },
-
-  detalleLabel: {
-    fontSize: 14,
-    color: "#85868D",
-  },
-
-  detalleValor: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#17181D",
-    textAlign: "right",
-    flexShrink: 1,
-  },
-
-  barraCompra: {
-    backgroundColor: "#FFFFFF",
-    borderTopWidth: 1,
-    borderTopColor: "#E8E8E8",
-    paddingHorizontal: 20,
-    paddingVertical: 15,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 15,
-  },
-
-  precioContenedor: {
+  precioBloque: {
+    minWidth: 82,
     flexShrink: 1,
   },
 
   precioLabel: {
     fontSize: 10,
-    fontWeight: "800",
-    color: "#888888",
-    letterSpacing: 1,
+    fontWeight: "900",
+    letterSpacing: 1.4,
   },
 
   precio: {
-    fontSize: 23,
+    marginTop: 4,
+    fontSize: 25,
     fontWeight: "900",
-    color: "#17181D",
-    marginTop: 3,
   },
 
   moneda: {
-    fontSize: 10,
-    color: "#777982",
+    fontSize: 11,
+    marginTop: 1,
   },
 
-  botonComprar: {
+  botonAgregar: {
     flex: 1,
-    maxWidth: 215,
-    backgroundColor: "#17181D",
-    paddingVertical: 18,
-    borderRadius: 8,
+    minHeight: 55,
+    paddingHorizontal: 10,
+    borderRadius: 15,
+    flexDirection: "row",
     alignItems: "center",
+    justifyContent: "center",
+    gap: 7,
   },
 
-  botonTexto: {
+  botonAgregarTexto: {
     color: "#FFFFFF",
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: "800",
     textAlign: "center",
+    flexShrink: 1,
   },
 
-  vacio: {
+  estadoVacio: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    padding: 20,
-    gap: 20,
+    padding: 24,
+  },
+
+  estadoTitulo: {
+    fontSize: 20,
+    fontWeight: "800",
+  },
+
+  botonVolver: {
+    marginTop: 15,
+    borderRadius: 10,
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+  },
+
+  botonVolverTexto: {
+    color: "#FFFFFF",
+    fontWeight: "800",
+  },
+
+  presionado: {
+    opacity: 0.78,
   },
 });

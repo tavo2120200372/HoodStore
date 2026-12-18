@@ -126,7 +126,7 @@ export default function HoodFooter({
           onPress: () => router.push("/coleccion/portada"),
         },
         {
-          texto: "Mi carrito",
+          texto: "Mi bolsa",
           onPress: () => router.push("/(tabs)/carrito"),
         },
       ],

@@ -8,9 +8,11 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useCarrito } from "../../context/CarritoContext";
+import { useHideTabBarOnScroll } from "../../context/TabBarScrollContext";
 import { useTema } from "../../context/ThemeContext";
 
 export default function CarritoScreen() {
+  const { scrollProps } = useHideTabBarOnScroll();
   const {
     items,
     cantidadTotal,
@@ -34,6 +36,7 @@ export default function CarritoScreen() {
       </View>
 
       <FlatList
+        {...scrollProps}
         data={items}
         keyExtractor={(item) => item.clave}
         contentContainerStyle={styles.lista}

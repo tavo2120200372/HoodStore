@@ -2,15 +2,18 @@ import { router } from "expo-router";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import ProductoCard from "../../components/ProductoCard";
 import { useFavoritos } from "../../context/FavoritosContext";
+import { useHideTabBarOnScroll } from "../../context/TabBarScrollContext";
 import { useTema } from "../../context/ThemeContext";
 
 export default function FavoritosScreen() {
+  const { scrollProps } = useHideTabBarOnScroll();
   const { cargado, productosFavoritos } = useFavoritos();
   const { colores } = useTema();
 
   return (
     <View style={[styles.pagina, { backgroundColor: colores.fondo }]}>
       <FlatList
+        {...scrollProps}
         data={productosFavoritos}
         keyExtractor={(item) => item.id}
         numColumns={2}

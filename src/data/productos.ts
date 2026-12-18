@@ -310,6 +310,7 @@ export const productos: Producto[] = [
     nombre: "Gorra New Era 970 Hasta La Muerte",
     categoria: "Accesorios",
     precio: 1499,
+    tallas: ["S/M", "M/L", "L/XL"],
     color: "#E5E5E7",
     imagen: require("../../assets/images/productos/cap-black.jpg"),
     descripcion: "NFL Hasta La Muerte 9SEVENTY Snapback",

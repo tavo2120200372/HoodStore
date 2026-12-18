@@ -1,3 +1,4 @@
+import { AuthProvider } from "../context/AuthContext";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { CarritoProvider } from "../context/CarritoContext";
@@ -29,7 +30,9 @@ export default function RootLayout() {
     <TemaProvider>
       <CarritoProvider>
         <FavoritosProvider>
-          <Navegacion />
+          <AuthProvider>
+            <Navegacion />
+          </AuthProvider>
         </FavoritosProvider>
       </CarritoProvider>
     </TemaProvider>

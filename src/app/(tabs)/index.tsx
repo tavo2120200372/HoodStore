@@ -16,6 +16,7 @@ import HoodExploreCategories from "../../components/HoodExploreCategories";
 import HoodFooter from "../../components/HoodFooter";
 import HoodSneakerCampaign from "../../components/HoodSneakerCampaign";
 import ProductoCard from "../../components/ProductoCard";
+import { useHideTabBarOnScroll } from "../../context/TabBarScrollContext";
 import { useTema } from "../../context/ThemeContext";
 import { categorias, productos } from "../../data/productos";
 
@@ -25,6 +26,7 @@ const seleccion = (destacados.length > 0 ? destacados : productos).slice(0, 8);
 const heroBanner = require("../../../assets/images/banners/hoodstore_banner_sin_boton.jpg");
 
 export default function HomeScreen() {
+  const { scrollProps } = useHideTabBarOnScroll();
   const { width: anchoPantalla, height: altoVentana } = useWindowDimensions();
   const { colores } = useTema();
   const [altoLista, setAltoLista] = useState(0);
@@ -49,6 +51,7 @@ export default function HomeScreen() {
       edges={[]}
     >
       <FlatList
+        {...scrollProps}
         style={{ backgroundColor: colores.fondo }}
         data={seleccion}
         numColumns={2}

@@ -8,10 +8,12 @@ import {
 } from "lucide-react-native";
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import HoodAnimatedTabBar from "../../components/HoodAnimatedTabBar";
 import HoodHeader from "../../components/HoodHeader";
+import { TabBarScrollProvider } from "../../context/TabBarScrollContext";
 import { useTema } from "../../context/ThemeContext";
 
-export default function TabLayout() {
+function TabLayoutContent() {
   const { colores, oscuro } = useTema();
   const insets = useSafeAreaInsets();
 
@@ -19,6 +21,7 @@ export default function TabLayout() {
     <View style={[styles.contenedor, { backgroundColor: colores.fondo }]}>
       <HoodHeader />
       <Tabs
+        tabBar={(props) => <HoodAnimatedTabBar {...props} />}
         screenOptions={{
           headerShown: false,
           tabBarHideOnKeyboard: true,
@@ -87,6 +90,14 @@ export default function TabLayout() {
         />
       </Tabs>
     </View>
+  );
+}
+
+export default function TabLayout() {
+  return (
+    <TabBarScrollProvider>
+      <TabLayoutContent />
+    </TabBarScrollProvider>
   );
 }
 
